@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c0c0c" />
-    <meta name="description" content="Manage your Bloom Client account and connected sign-in providers." />
+    <meta name="description" content="Manage your Delight Client account and connected sign-in providers." />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://accounts.google.com https://github.com; frame-ancestors 'none'" />
-    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="/delight-logo.png" type="image/png" />
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/ui.js"></script>
     <script type="module" src="/src/account-header.js"></script>
     <script type="module" src="/src/dashboard.js"></script>
-    <title>Dashboard — Bloom Client</title>
+    <title>Dashboard — Delight Client</title>
   </head>
   <body class="dashboard-body">
     <div class="page-edge-labels" data-edge-size="medium" aria-hidden="true" inert>
@@ -22,7 +22,7 @@
     <a class="skip-link" href="#dashboard-main">Skip to dashboard</a>
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="/" aria-label="Bloom Client home"><img src="/bloom-flower.png" alt="" width="44" height="44" /><span>Home</span></a><span class="header-location">Account</span>
+        <a class="brand" href="/" aria-label="Delight Client home"><img src="/delight-logo.png" alt="" width="44" height="44" /><span>Home</span></a><span class="header-location">Account</span>
         <div class="header-auth" data-account-control><a class="header-signin" href="/signin/">Sign in</a></div>
         <nav aria-label="Primary navigation">
           <a href="/" aria-label="Home"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Home</span><span>Home</span></span></span></a>
@@ -57,8 +57,8 @@
         <section data-dashboard-view="overview" aria-labelledby="overview-title">
           <header class="dashboard-heading"><h1 id="overview-title" tabindex="-1">Overview</h1></header>
           <section class="dashboard-section" aria-labelledby="account-summary-title">
-            <header><div><h2 id="account-summary-title">Account</h2><p>The identity used across Bloom services.</p></div></header>
-            <div class="account-summary-row"><div data-user-avatar></div><div><strong data-user-name>Bloom account</strong><span data-user-email></span></div><button type="button" data-view-target="profile">Edit profile</button></div>
+            <header><div><h2 id="account-summary-title">Account</h2><p>The identity used across Delight services.</p></div></header>
+            <div class="account-summary-row"><div data-user-avatar></div><div><strong data-user-name>Delight account</strong><span data-user-email></span></div><button type="button" data-view-target="profile">Edit profile</button></div>
           </section>
           <section class="dashboard-section" aria-labelledby="access-summary-title">
             <header><div><h2 id="access-summary-title">Access</h2><p>Review how this account is connected and where it is saved.</p></div></header>
@@ -71,8 +71,8 @@
         <section data-dashboard-view="profile" hidden aria-labelledby="profile-title">
           <header class="dashboard-heading"><h1 id="profile-title" tabindex="-1">Profile</h1></header>
           <section class="dashboard-section" aria-labelledby="personal-information-title">
-            <header><div><h2 id="personal-information-title">Personal information</h2><p>Change the name shown on your Bloom account.</p></div></header>
-            <div class="settings-row"><div><h3>Display name</h3><p>Used on Bloom account surfaces.</p></div><div class="setting-control"><label for="display-name">Name</label><input id="display-name" type="text" minlength="2" maxlength="64" autocomplete="name" /><button type="button" data-save-profile>Save</button></div></div>
+            <header><div><h2 id="personal-information-title">Personal information</h2><p>Change the name shown on your Delight account.</p></div></header>
+            <div class="settings-row"><div><h3>Display name</h3><p>Used on Delight account surfaces.</p></div><div class="setting-control"><label for="display-name">Name</label><input id="display-name" type="text" minlength="2" maxlength="64" autocomplete="name" /><button type="button" data-save-profile>Save</button></div></div>
             <div class="settings-row static-setting"><div><h3>Email address</h3><p data-user-email></p></div><span>Managed by your sign-in provider</span></div>
           </section>
         </section>
@@ -94,14 +94,14 @@
         <section data-dashboard-view="security" hidden aria-labelledby="security-title">
           <header class="dashboard-heading"><h1 id="security-title" tabindex="-1">Security</h1></header>
           <section class="dashboard-section" aria-labelledby="sessions-title"><header><div><h2 id="sessions-title">Sessions</h2><p>Manage access outside this browser.</p></div></header><div class="settings-row"><div><h3>Other sessions</h3><p>Keep this browser signed in and revoke every other active session.</p></div><button type="button" data-revoke-sessions>Sign out other sessions</button></div><div class="settings-row"><div><h3>Add another account</h3><p>Keep this account available while signing in to another one.</p></div><button type="button" data-switch-account>Add account</button></div></section>
-          <section class="dashboard-section danger-section" aria-labelledby="danger-title"><header><div><h2 id="danger-title">Danger zone</h2><p>These actions cannot be undone.</p></div></header><div class="settings-row"><div><h3>Delete account</h3><p>Permanently remove this Bloom account and all provider connections.</p></div><button type="button" data-delete-account>Delete account</button></div></section>
+          <section class="dashboard-section danger-section" aria-labelledby="danger-title"><header><div><h2 id="danger-title">Danger zone</h2><p>These actions cannot be undone.</p></div></header><div class="settings-row"><div><h3>Delete account</h3><p>Permanently remove this Delight account and all provider connections.</p></div><button type="button" data-delete-account>Delete account</button></div></section>
         </section>
 
         <section data-dashboard-view="tickets" hidden aria-labelledby="tickets-title">
           <header class="dashboard-heading"><h1 id="tickets-title" tabindex="-1">Tickets</h1></header>
           <div class="ticket-screen" data-ticket-home>
             <section class="dashboard-section ticket-list-section" aria-labelledby="your-tickets-title">
-              <header><div><h2 id="your-tickets-title">Your conversations</h2><p>Private support between you and the Bloom team.</p></div><button type="button" data-new-ticket>New ticket</button></header>
+              <header><div><h2 id="your-tickets-title">Your conversations</h2><p>Private support between you and the Delight team.</p></div><button type="button" data-new-ticket>New ticket</button></header>
               <div class="ticket-list" data-ticket-list><p class="ticket-empty">Loading your tickets…</p></div>
             </section>
           </div>

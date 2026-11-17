@@ -29,17 +29,17 @@
 .hero-art .art-wash { fill: rgb(var(--art-accent) / .045); stroke: none; }
 .hero-art .art-emphasis { stroke: rgb(var(--art-accent) / .8); }
 
-/* Home: enlarged petal details from the unchanged, original flower asset. */
+/* Home: enlarged wing details from the original user-supplied Delight logo. */
 .hero-art--home .hero-art-field {
   opacity: .06;
   background: linear-gradient(rgb(var(--art-accent) / .65) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--art-accent) / .65) 1px, transparent 1px);
   background-size: 48px 48px;
 }
-.hero-art--home .bloom-petal-study { width: 31%; max-width: 365px; height: auto; }
-.hero-art--home .bloom-petal-study--left { left: 0; top: -1%; }
-.hero-art--home .bloom-petal-study--right { right: 0; bottom: -3%; }
-.hero-art--home .bloom-petal-guide { stroke: rgb(var(--art-accent) / .15); stroke-width: 1; stroke-dasharray: 2 7; }
-.hero-art--home .bloom-petal-measure { stroke: rgb(var(--art-accent) / .3); stroke-width: 1; }
+.hero-art--home .delight-wing-study { width: 31%; max-width: 365px; height: auto; }
+.hero-art--home .delight-wing-study--left { left: 0; top: -1%; }
+.hero-art--home .delight-wing-study--right { right: 0; bottom: -3%; }
+.hero-art--home .delight-wing-guide { stroke: rgb(var(--art-accent) / .15); stroke-width: 1; stroke-dasharray: 2 7; }
+.hero-art--home .delight-wing-measure { stroke: rgb(var(--art-accent) / .3); stroke-width: 1; }
 
 /* Changelog: horizontal record bands, staggered edges, a continuous spine. */
 .hero-art--changelog .hero-art-field {
@@ -82,8 +82,8 @@
   .hero-art .hero-art-left { left: -28px; }
   .hero-art .hero-art-right { right: -28px; }
   .hero-art .hero-art-field { opacity: .1; }
-  .hero-art--home .bloom-petal-study { width: 39%; max-width: 180px; }
-  .hero-art--home .bloom-petal-study image { opacity: .65; }
-  .hero-art--home .bloom-petal-study--left { top: 1%; left: -18px; }
-  .hero-art--home .bloom-petal-study--right { bottom: 1%; right: -18px; }
+  .hero-art--home .delight-wing-study { width: 39%; max-width: 180px; }
+  .hero-art--home .delight-wing-study image { opacity: .65; }
+  .hero-art--home .delight-wing-study--left { top: 1%; left: -18px; }
+  .hero-art--home .delight-wing-study--right { bottom: 1%; right: -18px; }
 }

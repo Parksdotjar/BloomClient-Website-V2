@@ -4,7 +4,7 @@ const status = document.querySelector("[data-status]"),
   id = new URLSearchParams(location.search).get("id");
 async function init() {
   if (!id) {
-    status.textContent = "Open sign-in from Bloom Admin.";
+    status.textContent = "Open sign-in from Delight Admin.";
     return;
   }
   const account = await getAccount().catch(() => null);
@@ -17,10 +17,10 @@ async function init() {
   }
   const check = await fetch("/v1/owner/content/session");
   if (!check.ok) {
-    status.textContent = "This Bloom account does not have publishing access.";
+    status.textContent = "This Delight account does not have publishing access.";
     return;
   }
-  status.textContent = `Connect Bloom Admin as ${account.user.name || "the Bloom owner"}? This allows managing drafts, images, and published changelogs.`;
+  status.textContent = `Connect Delight Admin as ${account.user.name || "the Delight owner"}? This allows managing drafts, images, and published changelogs.`;
   approve.hidden = false;
 }
 approve.addEventListener("click", async () => {
@@ -32,11 +32,11 @@ approve.addEventListener("click", async () => {
       body: JSON.stringify({ id }),
     });
     if (!res.ok) throw Error();
-    status.textContent = "Connected. You can return to Bloom Admin.";
+    status.textContent = "Connected. You can return to Delight Admin.";
     approve.hidden = true;
   } catch {
     status.textContent =
-      "Connection expired. Start sign-in again from Bloom Admin.";
+      "Connection expired. Start sign-in again from Delight Admin.";
   }
 });
 init();

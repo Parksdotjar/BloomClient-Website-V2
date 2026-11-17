@@ -37,7 +37,7 @@ const makeTicketRow = (ticket, onClick) => {
   const subject = document.createElement("strong");
   subject.textContent = ticket.subject;
   const meta = document.createElement("small");
-  meta.textContent = `${ticket.user?.name || ticket.user?.email || "Bloom user"} · ${formatTicketDate(ticket.updatedAt)}`;
+  meta.textContent = `${ticket.user?.name || ticket.user?.email || "Delight user"} · ${formatTicketDate(ticket.updatedAt)}`;
   copy.append(subject, meta);
   button.append(copy, statusNode(ticket.status));
   button.addEventListener("click", onClick);
@@ -94,7 +94,7 @@ const renderOwnerThread = (result) => {
   const header = document.createElement("header");
   const heading = document.createElement("div");
   const title = document.createElement("h2"); title.textContent = result.ticket.subject;
-  const info = document.createElement("p"); info.textContent = `${ticket.user?.name || "Bloom user"} · ${ticket.user?.email || ""} · ${categoryNames[result.ticket.category] || "Support"}`;
+  const info = document.createElement("p"); info.textContent = `${ticket.user?.name || "Delight user"} · ${ticket.user?.email || ""} · ${categoryNames[result.ticket.category] || "Support"}`;
   heading.append(title, info);
   const select = document.createElement("select");
   select.setAttribute("aria-label", "Ticket status");
@@ -104,7 +104,7 @@ const renderOwnerThread = (result) => {
   const messages = document.createElement("div"); messages.className = "ticket-messages owner-ticket-messages";
   for (const message of result.messages) {
     const article = document.createElement("article"); article.className = "ticket-message"; article.dataset.author = message.authorRole;
-    const label = document.createElement("div"); const author = document.createElement("strong"); author.textContent = message.authorRole === "owner" ? "You · Bloom Support" : ticket.user?.name || "User";
+    const label = document.createElement("div"); const author = document.createElement("strong"); author.textContent = message.authorRole === "owner" ? "You · Delight Support" : ticket.user?.name || "User";
     const time = document.createElement("time"); time.textContent = formatTicketDate(message.createdAt);
     const body = document.createElement("p"); body.textContent = message.body;
     label.append(author, time); article.append(label, body); messages.append(article);
@@ -116,7 +116,7 @@ const renderOwnerThread = (result) => {
     return;
   }
   const form = document.createElement("form"); form.className = "ticket-reply owner-ticket-reply";
-  const input = document.createElement("textarea"); input.name = "message"; input.maxLength = 5000; input.required = true; input.rows = 1; input.placeholder = "Reply as Bloom Support…"; input.setAttribute("aria-label", "Reply as Bloom Support");
+  const input = document.createElement("textarea"); input.name = "message"; input.maxLength = 5000; input.required = true; input.rows = 1; input.placeholder = "Reply as Delight Support…"; input.setAttribute("aria-label", "Reply as Delight Support");
   const send = document.createElement("button"); send.type = "submit"; send.setAttribute("aria-label", "Send reply"); send.title = "Send reply"; send.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 3-7.6 18-3.2-7.2L3 10.6 21 3Z"/><path d="m10.2 13.8 4.5-4.5"/></svg>';
   form.append(input, send);
   replyDraft?.dispose();

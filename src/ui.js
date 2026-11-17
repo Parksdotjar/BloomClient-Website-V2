@@ -10,7 +10,7 @@ import { initializeActionFill } from "./action-fill.js";
 import { initializeDashboardTrace } from "./dashboard-trace.js";
 import { initializeJumpFeedback } from "./jump-feedback.js";
 
-// Only the icons used by Bloom are bundled. Provider and product marks stay intact.
+// Only the icons used by Delight are bundled. Provider and product marks stay intact.
 const icons = {
   "arrow-down": ArrowDown, "arrow-left-right": ArrowLeftRight, "arrow-up": ArrowUp,
   "arrow-up-right": ArrowUpRight, check: Check, "chevron-left": ChevronLeft,

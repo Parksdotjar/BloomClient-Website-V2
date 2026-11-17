@@ -51,7 +51,7 @@ svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColo
 .hero-masthead { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-top: 72px; }
 .hero-masthead h1 { font-size: clamp(80px, 12.3vw, 176px); line-height: .98; letter-spacing: -.06em; font-weight: 500; white-space: nowrap; }
 .hero-masthead h1 span { color: var(--text); }
-.hero-flower { width: clamp(80px, 12vw, 172px); height: auto; flex: 0 0 auto; object-fit: contain; }
+.hero-logo { width: clamp(80px, 12vw, 172px); height: auto; flex: 0 0 auto; object-fit: contain; }
 .hero-intro { display: grid; grid-template-columns: 1fr 1fr; align-items: start; column-gap: 96px; padding: 52px 0 68px; text-align: left; }
 .hero-context > p { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.04em; }
 h1 { margin: 0; font-size: clamp(48px, 6.5vw, 88px); line-height: 1.02; letter-spacing: -.065em; font-weight: 500; }
@@ -559,7 +559,7 @@ body > footer div { display: flex; flex-wrap: wrap; align-items: center; gap: 24
   .hero-masthead { padding-top: 48px; }
   .hero-masthead h1 { font-size: clamp(80px, 16vw, 128px); white-space: normal; }
   .hero-masthead h1 span { display: block; }
-  .hero-flower { width: 21vw; }
+  .hero-logo { width: 21vw; }
   .hero-intro { grid-template-columns: 1fr; gap: 28px; padding: 40px 0 40px; text-align: left; }
   .hero-context { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
   .hero-context > p { font-size: 24px; }

@@ -54,7 +54,7 @@ function clean(input) {
       releaseUrl,
     )
   )
-    fail(400, "Use a Bloom GitHub release URL");
+    fail(400, "Use a Delight Client GitHub release URL");
   return { title, version, markdown, date, releaseUrl };
 }
 
@@ -136,7 +136,7 @@ export function createContentApi({
       )?.user.id;
     }
     if (!user) fail(401, "Sign in required");
-    if (!owner(user)) fail(403, "Publishing is restricted to the Bloom owner");
+    if (!owner(user)) fail(403, "Publishing is restricted to the Delight Client owner");
     return user;
   };
   return {

@@ -26,7 +26,7 @@ h2 { font-weight: 550; letter-spacing: -.025em; }
 .hero { width: 100%; margin: 0; }
 .hero-stage { position: relative; min-height: max(540px, calc(100svh - 295px)); padding: 76px 32px; display: grid; place-items: center; }
 .hero-content { position: relative; z-index: 1; width: 100%; max-width: 600px; text-align: center; }
-.hero-flower { display: block; width: 104px; height: 104px; margin: 0 auto 24px; object-fit: contain; }
+.hero-logo { display: block; width: 104px; height: 104px; margin: 0 auto 24px; object-fit: contain; }
 .hero-content h1 { margin: 0; font-size: clamp(42px, 5.4vw, 66px); line-height: 1.08; font-weight: 550; letter-spacing: -.055em; }
 .hero-summary { max-width: 460px; margin: 20px auto 27px; color: var(--muted); font: 400 16px/1.8 var(--font); letter-spacing: 0; }
 .hero-actions { justify-content: center; gap: 24px; margin: 0; }
@@ -143,7 +143,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 @media(max-width:650px) {
   body { width: calc(100% - 32px); } body::before { left: -9px; } body::after { right: -9px; }
   .header-inner { min-height: 190px; padding: 23px 20px; }.site-header nav { top: 22px; right: 20px; gap: 9px; }.site-header nav a { min-height: 22px; font-size: 12px; }.brand, .header-location { font-size: 11px; }.header-location { margin-left: 7px; gap: 7px; max-width: 110px; }.header-auth, .header-account { left: 20px; top: 70px; }
-  .hero-stage { min-height: 510px; padding: 64px 22px; }.hero-content h1 { font-size: 44px; }.hero-flower { width: 90px; height: 90px; }.hero-summary { font-size: 14px; }.hero-actions { gap: 20px; }.hero .source-action { font-size: 12px; }
+  .hero-stage { min-height: 510px; padding: 64px 22px; }.hero-content h1 { font-size: 44px; }.hero-logo { width: 90px; height: 90px; }.hero-summary { font-size: 14px; }.hero-actions { gap: 20px; }.hero .source-action { font-size: 12px; }
   .client-frame { padding: 24px 16px; }.client-frame .scroll-cue { margin-top: 18px; font-size: 10px; }
   .art-connector { opacity: .3; max-width: 100px; }.art-orbit { opacity: .12; max-width: 85px; max-height: 85px; }.art-dots { max-width: 120px; max-height: 140px; opacity: .3; }.art-mesh { opacity: .35; }.art-scale { width: 6px; }
   .product-details > header, .project-links-inner { grid-template-columns: 1fr; }.product-details h2 { padding: 30px; }.product-details .overview-copy { padding: 30px; border-left: 0; border-top: 1px dotted #333; }
@@ -162,3 +162,16 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   .frame-tail { height: 38px; } body > footer { padding: 22px 20px; font-size: 10px; } body > footer div { gap: 16px; }
 }
 @media(prefers-reduced-motion:reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* The rebrand explanation is part of the page, with no dismissal or extra state. */
+.rebrand-notice { display: flex; align-items: flex-start; gap: 22px; padding: 28px 36px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.rebrand-notice > img { flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; margin-top: 3px; }
+.rebrand-notice h2 { margin: 0 0 12px; color: var(--text); font-size: 20px; font-weight: 550; line-height: 1.35; letter-spacing: -.025em; }
+.rebrand-notice p { max-width: 900px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.rebrand-notice p + p { margin-top: 10px; }
+.rebrand-signature { white-space: nowrap; color: var(--text); }
+@media (max-width: 650px) {
+  .rebrand-notice { gap: 14px; padding: 24px 20px; }
+  .rebrand-notice > img { flex-basis: 34px; width: 34px; height: 34px; }
+  .rebrand-notice h2 { font-size: 18px; }
+}

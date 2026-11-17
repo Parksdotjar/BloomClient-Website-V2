@@ -58,7 +58,7 @@ async function renderAccountControl() {
   trigger.setAttribute("aria-expanded", "false");
   trigger.setAttribute("aria-haspopup", "menu");
   trigger.setAttribute("aria-controls", "header-account-menu");
-  trigger.setAttribute("aria-label", `Account menu for ${user.name || user.email || "Bloom account"}`);
+  trigger.setAttribute("aria-label", `Account menu for ${user.name || user.email || "Delight account"}`);
   appendAccountIdentity(trigger, user);
 
   const menu = document.createElement("div");
@@ -71,7 +71,7 @@ async function renderAccountControl() {
   const identity = document.createElement("div");
   identity.className = "account-menu-identity";
   const name = document.createElement("strong");
-  name.textContent = user.name || "Bloom account";
+  name.textContent = user.name || "Delight account";
   const email = document.createElement("span");
   email.textContent = user.email;
   identity.append(name, email);

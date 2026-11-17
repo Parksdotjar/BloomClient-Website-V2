@@ -45,7 +45,7 @@ export function initializeDashboardTickets({ notify, userId }) {
         const title = document.createElement("strong");
         title.textContent = "No ticket history";
         const copy = document.createElement("p");
-        copy.textContent = "When you need help, start a private conversation with Bloom support.";
+        copy.textContent = "When you need help, start a private conversation with Delight support.";
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = "Create your first ticket";
@@ -96,7 +96,7 @@ export function initializeDashboardTickets({ notify, userId }) {
       article.dataset.author = message.authorRole;
       const label = document.createElement("div");
       const author = document.createElement("strong");
-      author.textContent = message.authorRole === "owner" ? "Bloom Support" : "You";
+      author.textContent = message.authorRole === "owner" ? "Delight Support" : "You";
       const time = document.createElement("time");
       time.dateTime = new Date(message.createdAt).toISOString();
       time.textContent = formatTicketDate(message.createdAt);
@@ -158,7 +158,7 @@ export function initializeDashboardTickets({ notify, userId }) {
     try {
       const result = await createTicket({ category: data.get("category"), subject: data.get("subject"), message: data.get("message") });
       if (createDraft.clear(submitted)) createForm.reset();
-      notify("Ticket sent to Bloom Support.", "success");
+      notify("Ticket sent to Delight Support.", "success");
       await openThread(result.ticket.id);
     } catch (error) {
       notify(error.status === 429 ? "You have opened several tickets recently. Please wait before creating another." : "Your ticket could not be sent.", "error");

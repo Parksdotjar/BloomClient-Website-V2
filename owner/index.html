@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c0c0c" />
-    <meta name="description" content="Bloom Client owner support dashboard." />
+    <meta name="description" content="Delight Client owner support dashboard." />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" />
-    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="/delight-logo.png" type="image/png" />
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/ui.js"></script>
     <script type="module" src="/src/account-header.js"></script>
     <script type="module" src="/src/owner.js"></script>
-    <title>Owner Dashboard — Bloom Client</title>
+    <title>Owner Dashboard — Delight Client</title>
   </head>
   <body class="dashboard-body owner-body">
     <div class="page-edge-labels" data-edge-size="long" aria-hidden="true" inert>
@@ -21,7 +21,7 @@
     </div>
     <a class="skip-link" href="#owner-main">Skip to owner dashboard</a>
     <header class="site-header"><div class="header-inner">
-      <a class="brand" href="/" aria-label="Bloom Client home"><img src="/bloom-flower.png" alt="" width="44" height="44" /><span>Home</span></a><span class="header-location">Owner</span>
+      <a class="brand" href="/" aria-label="Delight Client home"><img src="/delight-logo.png" alt="" width="44" height="44" /><span>Home</span></a><span class="header-location">Owner</span>
       <div class="header-auth" data-account-control><a class="header-signin" href="/signin/">Sign in</a></div>
         <nav aria-label="Primary navigation"><a href="/" aria-label="Home"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Home</span><span>Home</span></span></span></a><a href="/changelog/" aria-label="Changelog"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Changelog</span><span>Changelog</span></span></span></a><a href="/tickets/" aria-label="Tickets"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Tickets</span><span>Tickets</span></span></span></a><a href="/team/" aria-label="Team"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Team</span><span>Team</span></span></span></a><a href="/community/" aria-label="Community"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Community</span><span>Community</span></span></span></a></nav>
 
@@ -37,8 +37,8 @@
       </aside>
       <main id="owner-main" class="dashboard-main">
         <section data-owner-panel="overview"><header class="dashboard-heading"><h1 tabindex="-1">Overview</h1></header>
-          <div class="owner-stat-grid"><button type="button" data-owner-open-filter="waiting_on_support"><span data-stat-open>—</span><strong>Needs a reply</strong><small>Waiting for Bloom Support</small></button><button type="button" data-owner-open-filter="waiting_on_user"><span data-stat-pending>—</span><strong>Waiting on users</strong><small>Bloom has replied</small></button><button type="button" data-owner-open-filter="closed"><span data-stat-closed>—</span><strong>Closed</strong><small>Completed conversations</small></button></div>
-          <section class="dashboard-section owner-recent"><header><div><h2>Recent tickets</h2><p>The latest support conversations across Bloom.</p></div><button type="button" data-owner-view="tickets">View queue</button></header><div data-owner-recent-list><p class="ticket-empty">Loading queue…</p></div></section>
+          <div class="owner-stat-grid"><button type="button" data-owner-open-filter="waiting_on_support"><span data-stat-open>—</span><strong>Needs a reply</strong><small>Waiting for Delight Support</small></button><button type="button" data-owner-open-filter="waiting_on_user"><span data-stat-pending>—</span><strong>Waiting on users</strong><small>Delight has replied</small></button><button type="button" data-owner-open-filter="closed"><span data-stat-closed>—</span><strong>Closed</strong><small>Completed conversations</small></button></div>
+          <section class="dashboard-section owner-recent"><header><div><h2>Recent tickets</h2><p>The latest support conversations across Delight.</p></div><button type="button" data-owner-view="tickets">View queue</button></header><div data-owner-recent-list><p class="ticket-empty">Loading queue…</p></div></section>
         </section>
         <section data-owner-panel="tickets" hidden><header class="dashboard-heading"><h1 tabindex="-1">Tickets</h1></header>
           <div class="owner-ticket-layout">

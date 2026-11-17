@@ -9,16 +9,16 @@ const categories = {
   technical: "Technical problem",
   launcher: "Launcher or update",
   cosmetics: "Locker or cosmetics",
-  account: "Bloom account",
+  account: "Delight account",
   other: "Something else",
 };
 
 const issues = {
-  technical: ["Bloom crashes or will not open", "A control does not work", "Performance or Java problem", "Mod, resource pack, or shader problem", "Something else technical"],
+  technical: ["Delight crashes or will not open", "A control does not work", "Performance or Java problem", "Mod, resource pack, or shader problem", "Something else technical"],
   launcher: ["Install failed", "Update failed", "An instance will not launch", "A game version or loader is missing", "Release file question"],
-  cosmetics: ["Cape or cloak is missing", "Skin import problem", "Locker item will not equip", "Cosmetic texture problem", "Bloom badge or presence problem"],
+  cosmetics: ["Cape or cloak is missing", "Skin import problem", "Locker item will not equip", "Cosmetic texture problem", "Delight badge or presence problem"],
   account: ["Cannot sign in", "Google or GitHub connection", "Switching accounts", "Profile or session problem", "Privacy or deletion request"],
-  other: ["Question about Bloom", "Feedback or suggestion", "Community issue", "Something not listed"],
+  other: ["Question about Delight", "Feedback or suggestion", "Community issue", "Something not listed"],
 };
 
 const loading = document.querySelector("[data-tickets-loading]");
@@ -61,7 +61,7 @@ const renderTickets = async () => {
     const title = document.createElement("h3");
     title.textContent = "No ticket history";
     const copy = document.createElement("p");
-    copy.textContent = "When something needs a closer look, send it directly to Bloom.";
+    copy.textContent = "When something needs a closer look, send it directly to Delight.";
     const action = document.createElement("button");
     action.type = "button";
     action.textContent = "Submit your first ticket";

@@ -59,7 +59,7 @@ async function dashboardFixture() {
   const w = dom.window, polls = [];
   w.notify = () => {}; w.userId = 'alice';
   w.setInterval = fn => { polls.push(fn); return polls.length; }; w.clearInterval = () => {};
-  w.ticketStatus = { waiting_on_support: 'Waiting for Bloom' }; w.formatTicketDate = value => value;
+  w.ticketStatus = { waiting_on_support: 'Waiting for Delight' }; w.formatTicketDate = value => value;
   w.listTickets = async () => ({ tickets: [] });
   let resolveFirst;
   w.getTicket = id => id === 'first' ? new Promise(resolve => { resolveFirst = resolve; }) : Promise.resolve({ ticket: { id, subject: 'Second ticket', category: 'other', status: 'waiting_on_support' }, messages: [{ authorRole: 'user', createdAt: '2026-11-09', body: 'Second conversation' }] });
@@ -110,7 +110,7 @@ test('owner polling preserves the actual composer, selection and focused send bu
   const w = dom.window; let poll, version = 1;
   const ticket = { id: 'fixture', subject: 'Support conversation', category: 'other', status: 'waiting_on_support', updatedAt: '2026-11-09', user: { name: 'Member' } };
   w.notify = () => {}; w.getAccount = async () => ({ user: { id: 'owner' } }); w.getAccountCapabilities = async () => ({ owner: true });
-  w.ticketStatus = { waiting_on_support: 'Waiting for Bloom' }; w.formatTicketDate = value => value;
+  w.ticketStatus = { waiting_on_support: 'Waiting for Delight' }; w.formatTicketDate = value => value;
   w.listOwnerTickets = async () => ({ tickets: [ticket] });
   w.getTicket = async () => ({ ticket, messages: [{ authorRole: 'user', createdAt: '2026-11-09', body: 'Message ' + version }] });
   w.setInterval = fn => { poll = fn; return 1; }; w.clearInterval = () => {};

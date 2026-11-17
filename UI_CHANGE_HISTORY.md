@@ -1,5 +1,13 @@
 # Bloom Client Website UI History
 
+## November 17, 2026 — Delight Client rebrand
+
+- Parks requested a rename to Delight Client because an unrelated hacked Minecraft client uses the former Bloom Client name. The top-of-Home notice explains that there is no affiliation and that cheating is outside this project's intent.
+- Use the supplied wing logo for Home, shared branding, favicon and share preview. Updated page titles, metadata, account/support messages and legal-page name references. Static Home outlines now derive from the wing rather than the obsolete flower masks.
+- Preserved functional links, existing domain, published installer filenames, persistence, API contracts, transitions, native applications and historical published content. The original launcher screenshot remains authentic.
+- Requested name/logo are explicit user direction; notice placement and styling are implemented for review, not recorded as visual approval.
+- Verification: 75 website tests and the isolated content API test pass; both website builds pass. Reviewed desktop and 390px/320px layouts, the portfolio Apps filter, and the 1200×630 share image. Parks authorized publishing both websites to their existing domains through GitHub on November 17, 2026.
+
 ## November 10, 2026 — Subtle account stack motion and flush profile photo
 
 - Removed the padding around the trigger photo; its square crop now fills the inner height and meets the top, bottom and left border.

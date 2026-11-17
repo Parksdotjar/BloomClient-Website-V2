@@ -34,7 +34,7 @@ const setView = (requestedView) => {
 
 const renderIdentity = () => {
   const { user } = account;
-  document.querySelectorAll("[data-user-name]").forEach((item) => { item.textContent = user.name || "Bloom account"; });
+  document.querySelectorAll("[data-user-name]").forEach((item) => { item.textContent = user.name || "Delight account"; });
   document.querySelectorAll("[data-user-email]").forEach((item) => { item.textContent = user.email; });
   document.querySelectorAll("[data-user-avatar]").forEach((item) => item.replaceChildren(safeAvatar(user.image, user.name, user.email, "dashboard-avatar-image")));
   document.querySelector("#display-name").value = user.name || "";
@@ -55,7 +55,7 @@ const renderConnections = async () => {
     const linked = account.accounts.find((item) => item.providerId === provider);
     const row = document.createElement("div");
     row.className = "connection-row";
-    row.innerHTML = `<span class="provider-mark" aria-hidden="true"><img src="/${provider}-mark.svg${provider === "github" ? "?v=2026-11-10" : ""}" alt="" /></span><div><strong>${providerNames[provider]}</strong><span>${linked ? "Connected to this Bloom account" : "Not connected"}</span></div>`;
+    row.innerHTML = `<span class="provider-mark" aria-hidden="true"><img src="/${provider}-mark.svg${provider === "github" ? "?v=2026-11-10" : ""}" alt="" /></span><div><strong>${providerNames[provider]}</strong><span>${linked ? "Connected to this Delight account" : "Not connected"}</span></div>`;
     const action = document.createElement("button");
     action.type = "button";
     if (linked) {
@@ -102,7 +102,7 @@ const renderSavedAccounts = async () => {
     row.append(safeAvatar(entry.user.image, entry.user.name, entry.user.email, "dashboard-avatar-image"));
     const identity = document.createElement("div");
     const name = document.createElement("strong");
-    name.textContent = entry.user.name || "Bloom account";
+    name.textContent = entry.user.name || "Delight account";
     const email = document.createElement("span");
     email.textContent = entry.user.email;
     identity.append(name, email);
@@ -132,7 +132,7 @@ const renderSavedAccounts = async () => {
 };
 
 async function initialize() {
-  try { account = await getAccount(); } catch (error) { notify(error.message || "The Bloom account service is unavailable.", "error"); return; }
+  try { account = await getAccount(); } catch (error) { notify(error.message || "The Delight account service is unavailable.", "error"); return; }
   if (!account) { location.replace(`/signin/?return=${encodeURIComponent('/dashboard/' + location.hash)}`); return; }
   renderIdentity();
   initializeDashboardTickets({ notify, userId: account.user.id });
@@ -198,7 +198,7 @@ document.querySelector("[data-sign-out]").addEventListener("click", async () => 
 });
 
 document.querySelector("[data-delete-account]").addEventListener("click", async () => {
-  if (!confirm("Permanently delete this Bloom account and disconnect its sign-in providers?")) return;
+  if (!confirm("Permanently delete this Delight account and disconnect its sign-in providers?")) return;
   notify("Deleting account…", "info");
   const result = await authClient.deleteUser({ callbackURL: "/" });
   if (!result.error) clearTicketDrafts(account.user.id);

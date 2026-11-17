@@ -22,7 +22,7 @@ export const listOwnerTickets = (status = "") => request(`/v1/owner/tickets${sta
 export const setTicketStatus = (id, status) => request(`/v1/owner/tickets/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ status }) });
 
 export const ticketStatus = {
-  waiting_on_support: "Waiting for Bloom",
+  waiting_on_support: "Waiting for Delight",
   waiting_on_user: "Waiting for you",
   closed: "Closed",
 };

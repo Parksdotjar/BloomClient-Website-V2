@@ -14,7 +14,7 @@ export function getCachedAccountPreview() {
 }
 
 export function cacheAccountPreview(user) {
-  try { localStorage.setItem(ACCOUNT_PREVIEW_KEY, JSON.stringify({ name: user.name || "Bloom account", image: user.image || "" })); } catch { /* Storage can be unavailable in private contexts. */ }
+  try { localStorage.setItem(ACCOUNT_PREVIEW_KEY, JSON.stringify({ name: user.name || "Delight account", image: user.image || "" })); } catch { /* Storage can be unavailable in private contexts. */ }
 }
 
 export function clearAccountPreview() {
@@ -24,7 +24,7 @@ export function clearAccountPreview() {
 export async function getAccount() {
   const response = await fetch("/v1/account/me", { credentials: "same-origin", headers: { Accept: "application/json" } });
   if (response.status === 401) { clearAccountPreview(); return null; }
-  if (!response.ok) throw new Error("Bloom account service is unavailable.");
+  if (!response.ok) throw new Error("Delight account service is unavailable.");
   const account = await response.json();
   cacheAccountPreview(account.user);
   return account;
@@ -32,7 +32,7 @@ export async function getAccount() {
 
 export async function getAuthConfig() {
   const response = await fetch("/v1/account/config", { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error("Bloom account service is unavailable.");
+  if (!response.ok) throw new Error("Delight account service is unavailable.");
   return response.json();
 }
 

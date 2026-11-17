@@ -1,6 +1,6 @@
-# Bloom Client Website V2
+# Delight Client Website
 
-New standalone Bloom Client website. This folder does not modify the older `BloomClient-Website` project.
+Standalone Delight Client website (formerly Bloom Client). This folder does not modify the older `BloomClient-Website` project.
 
 ## Run locally
 
@@ -29,9 +29,9 @@ The future account routes are `/auth/*`, `/v1/account/*`, and `/v1/social/*`. Th
 
 The latest November 9 direction matches the user's portfolio screenshots and the sibling `subscribetoparks.com` source: locally bundled DM Sans, a `#0c0c0c` canvas, a 1180px frame, vertical corner navigation, static margin grids/hatching, and cut-corner controls. This replaces the earlier Instrument Sans editorial masthead. The visual reference is local source, not a runtime dependency on the portfolio. Lucide icons and Motion mini remain locally bundled; motion is limited to functional transitions.
 
-The homepage retains the original Bloom flower, original Home screenshot, real download/source links, and factual capability information. Interactive sample previews remain removed. Static grid textures are presentation only; they do not add animation, fake interface content, or new systems.
+The homepage retains the user-supplied Delight wing logo, original Home screenshot, real download/source links, and factual capability information. Interactive sample previews remain removed. Static grid textures are presentation only; they do not add animation, fake interface content, or new systems.
 
-`npm run build` builds the website directly with Vite. The old `demo-source/` and `build:demo` tooling remain isolated historical work; normal website builds no longer require the sibling client checkout.
+`npm run build` builds the website directly with Vite. Archived demo experiments are excluded from this repository; normal website builds no longer require the sibling client checkout.
 
 For local account and ticket UI checks, build the site and run `node tests/reskin-fixture.mjs`. The fixture listens only on `127.0.0.1:4195`, uses in-memory data, and never proxies to production. Select a state through `/__fixture/?role=user&scenario=full&to=/tickets/` (roles: guest/user/owner; scenarios: full/empty/error/rate-limit). Browser Admin is served from the sibling BloomAdmin build.
 
@@ -55,3 +55,7 @@ Deployment recovery artifacts:
 - Previous stopped backend container: `bloom-minecraft-api-before-support-20261109`.
 
 Restore the matching static or backend artifact for the change being rolled back. The previous container is retained stopped so it does not compete with the current API listener.
+
+### Delight Client rebrand — November 17, 2026
+
+The public identity, account/support copy, legal-page brand references, favicon and social metadata use Delight Client. Home explains the rename above the hero. `public/delight-logo.png` preserves Parks's supplied logo; `scripts/social-card.html` is the share-image source. `bloomclient.org`, existing repository/installer URLs, account storage keys, API contracts and historical published content remain valid. Old branding may still appear in the existing release and authentic launcher screenshot until those products are separately updated.

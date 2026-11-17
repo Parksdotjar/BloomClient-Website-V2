@@ -27,7 +27,7 @@ function renderAccount(entry, selected) {
   button.append(safeAvatar(entry.user.image, entry.user.name, entry.user.email, "connect-avatar"));
   const copy = document.createElement("span");
   const name = document.createElement("strong");
-  name.textContent = entry.user.name || "Bloom account";
+  name.textContent = entry.user.name || "Delight account";
   const email = document.createElement("small");
   email.textContent = entry.user.email || "";
   copy.append(name, email);
@@ -54,7 +54,7 @@ async function initialize() {
   if (!challenge || !state || (port !== null && (!Number.isInteger(port) || port < 1024 || port > 65535))) {
     approve.disabled = true;
     cancel.disabled = true;
-    status.textContent = "This connection request is invalid. Return to Bloom Client and try again.";
+    status.textContent = "This connection request is invalid. Return to Delight Client and try again.";
     return;
   }
   const account = await getAccount().catch(() => null);
@@ -81,7 +81,7 @@ approve.addEventListener("click", async () => {
     });
     if (response.status === 401) { location.replace(`/signin/?returnTo=${encodeURIComponent(currentPath)}`); return; }
     const result = await response.json();
-    if (!response.ok || !result.approved) throw new Error("Bloom could not approve this connection.");
+    if (!response.ok || !result.approved) throw new Error("Delight could not approve this connection.");
     if (result.callbackUrl) {
       // Compatibility for older clients. A top-level navigation is the standard
       // loopback OAuth flow and avoids private-network fetch restrictions.
@@ -92,7 +92,7 @@ approve.addEventListener("click", async () => {
   } catch (error) {
     approve.disabled = false;
     cancel.disabled = false;
-    status.textContent = error.message || "Bloom could not approve this connection.";
+    status.textContent = error.message || "Delight could not approve this connection.";
   }
 });
 
@@ -113,7 +113,7 @@ cancel.addEventListener("click", async () => {
     status.textContent = "Connection cancelled. You can close this tab.";
     cancel.textContent = "Cancelled";
   } catch {
-    status.textContent = "Return to Bloom Client and cancel the connection there.";
+    status.textContent = "Return to Delight Client and cancel the connection there.";
     cancel.disabled = false;
   }
 });

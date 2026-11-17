@@ -8,14 +8,14 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const parse = (html) => new JSDOM(html).window.document;
 const pagePaths = ["index.html", "changelog/index.html", "tickets/index.html", "team/index.html", "community/index.html", "signin/index.html", "connect/index.html", "connect/connected/index.html", "dashboard/index.html", "owner/index.html", "privacypolicy/index.html", "tos/index.html", "admin-connect/index.html"];
 
-test("the homepage uses authentic Bloom assets and factual content without embedded previews", async () => {
+test("the homepage uses authentic Delight assets and factual content without embedded previews", async () => {
   const html = await read("index.html");
   const doc = parse(html);
-  assert.ok(doc.querySelector('.brand img[src="/bloom-flower.png"]'));
-  assert.equal(doc.querySelector("h1").textContent.trim(), "Bloom Client");
+  assert.ok(doc.querySelector('.brand img[src="/delight-logo.png"]'));
+  assert.equal(doc.querySelector("h1").textContent.trim(), "Delight Client");
   const screenshot = doc.querySelector('.hero img[src="/client-home.png"]');
   assert.ok(screenshot);
-  assert.ok(screenshot.getAttribute("alt").includes("Bloom Client Home"));
+  assert.ok(screenshot.getAttribute("alt").includes("Launcher Home"));
   assert.match(doc.querySelector(".hero .primary-action").getAttribute("href"), /^https:\/\/github\.com\/Parksdotjar\/BloomClient-V2\/releases\/download\/[^/]+\/[^/]+_x64-setup\.exe$/);
   assert.equal(doc.querySelector(".hero .source-action").getAttribute("href"), "https://github.com/Parksdotjar/BloomClient-V2");
   assert.match(doc.querySelector(".hero-summary").textContent, /Manage instances, install content, tune performance, and launch from one place\./);
@@ -187,7 +187,7 @@ test("sign in and dashboard expose real account controls", async () => {
   assert.match(signin, /data-provider="github"/);
   assert.match(signin, /google-mark\.svg/);
   assert.match(signin, /github-mark\.svg/);
-  assert.doesNotMatch(signin, /Account capabilities|Your Bloom access|BLOOM ACCOUNT/);
+  assert.doesNotMatch(signin, /Account capabilities|Your Delight access|DELIGHT ACCOUNT/);
   assert.match(dashboard, /Connected accounts/);
   assert.match(dashboard, /class="site-header"/);
   assert.match(dashboard, /data-site-notification/);
@@ -241,10 +241,10 @@ test("signed-in account chrome hydrates without a Sign in flash", async () => {
   assert.match(css, /data-account-control[^}]*not\(\[data-account-ready\]\)[^}]*visibility:\s*hidden/s);
 });
 
-test("every page uses the packaged Bloom favicon", async () => {
+test("every page uses the supplied Delight wing favicon", async () => {
   const paths = ["index.html", "changelog/index.html", "tickets/index.html", "team/index.html", "community/index.html", "signin/index.html", "connect/index.html", "connect/connected/index.html", "dashboard/index.html", "owner/index.html", "privacypolicy/index.html", "tos/index.html"];
   const pages = await Promise.all(paths.map(read));
-  for (const page of pages) assert.match(page, /href="\/favicon\.ico" type="image\/x-icon"/);
+  for (const page of pages) assert.match(page, /href="\/delight-logo\.png" type="image\/png"/);
 });
 
 test("all website surfaces load the shared local UI layer before feature scripts", async () => {
@@ -262,15 +262,15 @@ test("all website surfaces load the shared local UI layer before feature scripts
 
 test("native Social connection always requires explicit account approval", async () => {
   const [html, connected, script] = await Promise.all([read("connect/index.html"), read("connect/connected/index.html"), read("src/connect.js")]);
-  assert.match(html, /Connect Bloom Client/);
+  assert.match(html, /Connect Delight Client/);
   assert.match(html, /data-connect-accounts/);
   assert.match(html, /data-connect-approve/);
   assert.match(script, /listDeviceSessions|getSavedAccounts/);
   assert.match(script, /multiSession\.setActive/);
   assert.match(script, /v1\/social\/native\/approve/);
   assert.match(script, /location\.replace\("\/connect\/connected\/"\)/);
-  assert.match(connected, /Connected to Bloom Client/);
-  assert.match(connected, /return to Bloom Client now/);
+  assert.match(connected, /Connected to Delight Client/);
+  assert.match(connected, /return to Delight Client now/);
   assert.match(script, /location\.replace\(result\.callbackUrl\)/);
   assert.match(script, /native\/cancel/);
 });
