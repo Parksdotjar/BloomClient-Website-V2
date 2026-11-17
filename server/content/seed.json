@@ -1,0 +1,66 @@
+[
+  {
+    "id": "release-1-1-6",
+    "title": "Version 1.1.6",
+    "version": "1.1.6",
+    "date": "2026-10-08",
+    "releaseUrl": "https://github.com/Parksdotjar/BloomClient-V2/releases/tag/v1.1.6",
+    "markdown": "## New Features\n\n- Added Social with Bloom-account friends, encrypted direct messages, private groups of up to ten people, replies, editing, per-person reactions, screenshot sharing, pinned messages, and automatic 24-hour cleanup for unpinned history.\n- Added optional encryption verification with matching safety numbers, QR comparison, key-change detection, and a contained review flow if a friend's device identity ever changes.\n- Added friend-only instance sharing from every instance menu. Send a standalone copy or keep a pack synced with Can view and Can edit access.\n- Added real synced-pack access management so owners can review members and pending invitations, change permissions, remove access, and invalidate unused invites.\n- Added Global File Sync for safely sharing game options, server lists, voice-chat settings, resource packs, and shader packs between selected instances with backups and conflict protection.\n- Added a managed client cache for Modrinth pages, instance content and artwork, skins, capes, cloaks, and thumbnails, with capacity, location, usage, and clear controls in Settings.\n- Added a first-run Microsoft onboarding flow with a verified copyable device code, direct browser handoff, successful-account confirmation, and a Restart onboarding setting for testing.\n- Added a right-side mod detail drawer with descriptions, dependencies, compatible versions, files, and a full-width install state without losing the current list position.\n- Added automatic required-dependency installation for Modrinth mods while reusing compatible dependencies already active in the instance.\n- Added a persisted compact sidebar mode and moved AutoTune into the new Utilities hub alongside Global File Sync.\n\n## Performance Improvements\n\n- Replaced Social's repeated full refresh with realtime incremental delivery and an adaptive repair fallback, reducing repeated network and decryption work.\n- Made outgoing messages and reactions appear immediately in a dimmed pending state, then become fully visible only after real delivery is confirmed.\n- Expanded Modrinth browsing to 50 results per page, preloaded the next two pages and their artwork, and revealed uncached results in smooth groups of ten.\n- Kept installed instance content hydrated between views so revisiting an instance no longer rebuilds the list or briefly flashes an empty state.\n- Kept Locker wardrobes and cached cosmetic media populated during background refreshes, reducing repeated requests, rate limits, and category flicker.\n- Improved rapid Social sending with ordered encrypted queues, idempotent retries, and reconciliation protection for message bursts, reactions, and pins.\n\n## Interface & Animation Improvements\n\n- Replaced message hover controls with one compact right-click menu for Reply, reactions, Pin or Unpin, and sender-only Edit.\n- Improved Social loading and account switching so friends, groups, invitations, conversations, and decrypted history are ready before the page is revealed.\n- Refined the sharing wizard and direct-message invitation card with real instance artwork, direct permission labels, and compact accept or decline actions.\n- Rebuilt the instance three-dot menu as an attached action drawer with instance identity, grouped folder and sharing actions, duplication, settings, and guarded deletion.\n- Added optional recent Mod searches for the installed list and Add Mods catalog, stored locally and disabled by default.\n- Made Mods, Resource Packs, and Shaders tabs larger and allowed the selected surface to fill its complete tab segment.\n- Refined account and profile surfaces with plain white action icons, a cleaner edge-to-edge Log out footer, and a full-height profile artwork switch interaction.\n- Preserved real Modrinth project artwork throughout active and completed downloads instead of replacing it with a generic content icon.\n\n## Fixes\n\n- Fixed confirmed messages disappearing, stale refreshes restoring old conversations or pin state, and rapid sends arriving out of order.\n- Fixed Social appearing empty when one encrypted envelope failed and group messages failing after a device identity rotated under the same device ID.\n- Fixed reactions collapsing different people into one entry, showing an incorrect count, or adding again instead of toggling the current person's reaction off.\n- Fixed account changes briefly showing the previous account's Social data and prevented loading from ending before the new account is fully hydrated.\n- Fixed partial Social control hitboxes, pinned and member drawer spacing, sidebar gaps, unexpected drawer closing, and controls rendering beneath other layers.\n- Fixed the mod drawer remaining on Install after completion and prevented duplicate installation of compatible dependencies already present in an instance.\n- Fixed repeated Locker requests causing Minecraft rate limits, sharpened official cape rendering, and made wardrobe refresh explicitly user-controlled.\n- Fixed completed downloads losing their Modrinth artwork after navigation or a client restart.\n- Fixed Microsoft onboarding clipboard false-positives, first-click copy failures, duplicated focus borders, and uneven rounded outlines."
+  },
+  {
+    "id": "release-1-1-5",
+    "title": "Version 1.1.5",
+    "version": "1.1.5",
+    "date": "2026-10-05",
+    "releaseUrl": "https://github.com/Parksdotjar/BloomClient-V2/releases/tag/v1.1.5",
+    "markdown": "## New\n\n- Reintroduced the redesigned Locker with dedicated Cloaks, Capes, and Skins sections.\n- Added Cloaks, official Minecraft cape support, skin selection, and custom skin importing.\n- Added a rotatable player preview using the signed-in account's actual Minecraft skin.\n- Added the cosmetics backend for accounts, equipped cosmetics, texture storage, and delivery.\n- Added custom elytra textures, Bloom presence, and badge support.\n- Added a bottom update notification and full-screen installation transition.\n\n## Improved\n\n- Redesigned cosmetic cards with clearer equipped states, compact controls, and smoother color transitions.\n- Connected equipped Cloaks to Bloom Cosmetics for supported Minecraft instances.\n- Improved cloak texture loading, caching, refresh behavior, and updater feedback.\n- Refined the OLED-black interface, instance cards, dropdowns, sidebar controls, window buttons, and account surfaces.\n- Added quick play when hovering over a sidebar instance image and simplified several text controls into icons.\n- Integrated the cosmetics renderer into Bloom's normal build process.\n\n## Fixed\n\n- Fixed spacing and alignment issues throughout Locker and instance pages.\n- Fixed cosmetic indicators using unnecessary card space and dropdown surfaces ending too early.\n- Fixed window controls moving on hover and inconsistent sidebar coverage around the account dock.\n- Fixed visible lines at the end of fades and blank fallback player models in Locker.\n- Fixed release builds missing Locker and Bloom Cosmetics integration."
+  },
+  {
+    "id": "release-1-1-4",
+    "title": "Version 1.1.4",
+    "version": "1.1.4",
+    "date": "2026-08-21",
+    "releaseUrl": "https://github.com/Parksdotjar/BloomClient-V2/releases/tag/v1.1.4",
+    "markdown": "## New\n\n- Added shared drag-and-drop support for mods, resource packs, and shaders.\n- Connected the Game Directory picker to the Windows folder selector and the real instance destination.\n- Made custom profile pictures universal across connected Microsoft accounts.\n\n## Improved\n\n- Rebuilt Spotlight Home around selecting and launching an instance.\n- Redesigned instance cards, sidebar instances, content tabs, search, filters, full-bleed artwork, and action menus.\n- Rebuilt AutoTune into a five-stage workflow with genuine progress tracking and clearer explanations.\n- Reworked the Modrinth browser with improved search, pagination, version selection, and importing.\n- Moved Java, memory, JVM, resolution, and launcher settings into Advanced Options.\n- Reworked custom backgrounds around Image Opacity, Interface Darkness, and Element Darkness.\n- Standardized pagination, dropdowns, menus, buttons, tabs, and lightweight animations.\n\n## Fixed\n\n- Fixed enabled toggles displaying their thumb on the wrong side.\n- Fixed selectors, status messages, dropdowns, and floating menus being clipped or misaligned.\n- Fixed the Modpacks close button breaking after leaving version selection.\n- Fixed AutoTune progress dots failing to follow the real workflow.\n- Fixed compact action menus overlapping cards or showing unnecessary scrollbars.\n- Fixed the Windows taskbar icon appearing tiny or blurry.\n- Fixed controls that appeared functional without updating the underlying setting or destination."
+  },
+  {
+    "id": "release-1-1-2",
+    "title": "Version 1.1.2",
+    "version": "1.1.2",
+    "date": "2026-07-17",
+    "releaseUrl": "https://github.com/Parksdotjar/BloomClient-V2/releases/tag/v1.1.2",
+    "markdown": "## Fixed\n\n- Reduced the number of concurrent tasks started while opening the launcher."
+  },
+  {
+    "id": "release-1-1-1",
+    "title": "Version 1.1.1",
+    "version": "1.1.1",
+    "date": "2026-07-17",
+    "releaseUrl": "https://github.com/Parksdotjar/BloomClient-V2/releases/tag/v1.1.1",
+    "markdown": "## New\n\n- Added animated cosmetics, cosmetic colorways, and selectable bracelet arms.\n- Added Spotlight Home and made it the default.\n- Added custom backgrounds with opacity, sidebar blur, and button blur.\n- Added Double Click to Play, Add from Modrinth, instance action menus, and a live Downloads indicator.\n\n## Improved\n\n- Redesigned Settings, Shop, empty states, and instance cards with Bloom's layered header style.\n- Added connected dropdown animations, alternating mod rows, standardized toggles, and reliable loader icons.\n- Improved cosmetic rendering, catalog caching, and genuine download progress without increasing backend load.\n- Kept custom backgrounds and blur compatible with Ultra Performance Mode.\n\n## Fixed\n\n- Fixed temporary catalog errors, wing orientation, and animation injection.\n- Fixed oversized colorway previews, clipped account confirmations, and disconnected Settings and Shop layers.\n- Fixed Downloads immediately showing 99 and Modrinth failing to recognize installed mods.\n- Fixed duplicate Back labels, blocked multi-download actions, and missing packaged loader images."
+  },
+  {
+    "id": "release-1-1-0",
+    "title": "Version 1.1.0",
+    "version": "1.1.0",
+    "date": "2026-07-15",
+    "releaseUrl": "https://github.com/Parksdotjar/BloomClient-V2/releases/tag/v1.1.0",
+    "markdown": "## New\n\n- Added animated hats and wings.\n- Added multi-color support across cosmetics."
+  },
+  {
+    "id": "release-1-0-9",
+    "title": "Version 1.0.9",
+    "version": "1.0.9",
+    "date": "2026-07-15",
+    "releaseUrl": "https://github.com/Parksdotjar/BloomClient-V2/releases/tag/v1.0.9",
+    "markdown": "## New\n\n- Added the Bloom Shop with free capes, 3D hats, and wings.\n- Added personal cosmetic collections with Shop, Equipped, cart, and Owned states.\n- Added automatic Bloom Cosmetics installation and live in-game cosmetic updates.\n- Added live catalogs and detailed 3D previews for every cosmetic.\n\n## Improved\n\n- Replaced large instance tabs with compact navigation and a separate Settings button.\n- Added detection for manually installed and modpack content, plus simultaneous content installation.\n- Improved instance-header spacing and reduced repeat catalog and account requests through caching.\n- Improved cosmetic loading during rapid navigation and temporary service issues.\n\n## Fixed\n\n- Fixed newly published cosmetics not appearing and capes falling back to official Minecraft capes.\n- Fixed 3D hat textures, inside-out wings, and rapid category switching causing 502 errors.\n- Improved synchronization between Bloom Client, its cosmetic catalog, and Minecraft."
+  },
+  {
+    "id": "release-1-0-8",
+    "title": "Version 1.0.8",
+    "version": "1.0.8",
+    "date": "2026-07-14",
+    "releaseUrl": "https://github.com/Parksdotjar/BloomClient-V2/releases/tag/v1.0.8",
+    "markdown": "## New\n\n- Added Modrinth browsing and one-click installation for resource packs and shaders.\n- Added a Button Pop Duration setting from 0 to 1000 milliseconds.\n\n## Improved\n\n- Replaced heavier WebGL skin previews with optimized 2D rendering where possible.\n- Reduced background work and expensive effects for lower-end computers.\n- Removed action delays and moved button feedback to lightweight hardware-accelerated animation.\n- Prevented repeated clicks from stacking animations and made feedback respect animation and performance settings.\n- Improved account-switch layering, folder-path handling, navigation, and installed-build stability.\n\n## Fixed\n\n- Fixed the Slim Arms toggle and custom Close button.\n- Fixed Show in Folder opening Documents instead of the selected instance.\n- Fixed Open Mods Folder so it uses the selected instance's real mods directory."
+  }
+]

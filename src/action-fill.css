@@ -1,0 +1,51 @@
+/* The overlay blends only inside its control. The original label, icon, hatch,
+   and border all invert at the same moving edge; no duplicate text or hit area. */
+:is(a.cut-action, button.cut-action, .signin-card .primary-action,
+  .connect-approve, .community-discord .community-route-action,
+  .dashboard-main .ticket-form-footer button[type="submit"],
+  .dashboard-main .ticket-reply button[type="submit"],
+  .dashboard-main [data-save-profile], .dashboard-main [data-new-ticket],
+  .dashboard-main .ticket-empty-state > button) {
+  --button-face: #fff !important;
+  --button-edge: #fff !important;
+  --control-face: #fff !important;
+  --control-edge: #fff !important;
+  --workspace-button-face: #fff !important;
+  --workspace-button-edge: #fff !important;
+  color: #000 !important;
+}
+[data-action-fill] {
+  position: relative;
+  isolation: isolate;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 5px) !important;
+}
+/* One final silhouette clips both the face and inversion. Clipping them
+   independently blends their antialiased edges twice and leaves a pale seam. */
+[data-action-fill]::before, [data-action-fill]::after { clip-path: none !important; }
+[data-action-fill]:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.action-fill-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  border-radius: inherit;
+  mix-blend-mode: difference;
+}
+.action-fill-ink {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.action-fill-pixel {
+  position: absolute;
+  display: block;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-action-fill]:disabled > .action-fill-layer,
+[data-action-fill][aria-disabled="true"] > .action-fill-layer { display: none; }
+@media (forced-colors: active) { .action-fill-layer { display: none; } }

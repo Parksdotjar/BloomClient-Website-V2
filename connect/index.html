@@ -3,16 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0c0c0c" />
     <meta name="description" content="Approve Bloom Client Social access." />
     <meta name="referrer" content="no-referrer" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/ui.js"></script>
     <script type="module" src="/src/connect.js"></script>
     <title>Connect Bloom Client</title>
   </head>
   <body class="auth-body">
+    <div class="page-edge-labels" data-edge-size="medium" aria-hidden="true" inert>
+      <div class="page-edge-rail page-edge-rail--left"><span>Connect</span></div>
+      <div class="page-edge-rail page-edge-rail--right"><span>Connect</span></div>
+    </div>
     <main class="connect-shell">
       <section class="connect-panel" aria-labelledby="connect-title">
         <img class="connect-flower" src="/bloom-flower.png" alt="" />

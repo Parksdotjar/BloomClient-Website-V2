@@ -1,45 +1,178 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { JSDOM } from "jsdom";
+import { createAccountMenuMotion } from "../src/account-menu-motion.js";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+const parse = (html) => new JSDOM(html).window.document;
+const pagePaths = ["index.html", "changelog/index.html", "tickets/index.html", "team/index.html", "community/index.html", "signin/index.html", "connect/index.html", "connect/connected/index.html", "dashboard/index.html", "owner/index.html", "privacypolicy/index.html", "tos/index.html", "admin-connect/index.html"];
 
-test("the page uses the real Bloom product structure without filler", async () => {
+test("the homepage uses authentic Bloom assets and factual content without embedded previews", async () => {
   const html = await read("index.html");
-  assert.match(html, /bloom-flower\.png/);
-  assert.match(html, /client-home\.png/);
-  assert.match(html, /Download for Windows/);
-  assert.match(html, /Parksdotjar\/BloomClient-V2\/releases\/latest/);
-  assert.match(html, /class="source-action" href="https:\/\/github\.com\/Parksdotjar\/BloomClient-V2"/);
-  assert.match(html, /Manage instances, install content, tune performance, and launch from one place\./);
-  assert.doesNotMatch(html, /Bloom Client<span|View releases|primary-action[^>]*>[\s\S]*M12 4v15/i);
+  const doc = parse(html);
+  assert.ok(doc.querySelector('.brand img[src="/bloom-flower.png"]'));
+  assert.equal(doc.querySelector("h1").textContent.trim(), "Bloom Client");
+  const screenshot = doc.querySelector('.hero img[src="/client-home.png"]');
+  assert.ok(screenshot);
+  assert.ok(screenshot.getAttribute("alt").includes("Bloom Client Home"));
+  assert.match(doc.querySelector(".hero .primary-action").getAttribute("href"), /^https:\/\/github\.com\/Parksdotjar\/BloomClient-V2\/releases\/download\/[^/]+\/[^/]+_x64-setup\.exe$/);
+  assert.equal(doc.querySelector(".hero .source-action").getAttribute("href"), "https://github.com/Parksdotjar/BloomClient-V2");
+  assert.match(doc.querySelector(".hero-summary").textContent, /Manage instances, install content, tune performance, and launch from one place\./);
+  assert.equal(doc.querySelectorAll("iframe, [data-client-demo], [data-demo], .snippet-reset").length, 0);
+  assert.doesNotMatch(html, /client-demo\.(?:js|css)|\/demo\/|Interactive preview|Reset \w+ preview/);
+  assert.equal(doc.querySelector(".scroll-cue").getAttribute("href"), "#features");
+  assert.ok(doc.getElementById("features"));
+  const capabilities = [...doc.querySelectorAll("#features article h3")].map((item) => item.textContent.replace(/\s+/g, " ").trim());
+  assert.equal(capabilities.length, 5);
+  for (const capability of ["Instances", "Skins and cloaks", "File sync", "Screenshots"]) assert.ok(capabilities.includes(capability));
   assert.doesNotMatch(html, /#1|best launcher|level up|adventure|community chat|testimonial|Coming soon/i);
-  assert.match(html, /data-account-control/);
-  assert.match(html, /href="\/signin\/"/);
+  assert.ok(doc.querySelector('[data-account-control] a[href="/signin/"]'));
   assert.doesNotMatch(html, /onclick=|javascript:/i);
 });
 
-test("the website has no moving hover treatment or remote font dependency", async () => {
-  const [html, css] = await Promise.all([read("index.html"), read("src/style.css")]);
+test("the portfolio match uses local DM Sans and keeps presentation textures static", async () => {
+  const [html, baseCss, portfolioCss, ...surfaceCss] = await Promise.all([
+    read("index.html"), read("src/style.css"), read("src/portfolio.css"),
+    read("src/portfolio-support.css"), read("src/portfolio-workspace.css"), read("src/portfolio-pages.css"),
+    read("src/header-rail.css"),
+  ]);
+  const css = [baseCss, portfolioCss, ...surfaceCss].join("\n");
   assert.match(html, /Content-Security-Policy/);
   assert.match(html, /src="\/src\/account-header\.js"/);
-  assert.doesNotMatch(css, /:hover[^}]*transform\s*:/s);
+  assert.doesNotMatch(css, /:hover[^}]*transform\s*:(?!\s*none\b)[^;}]+/s);
   assert.match(css, /prefers-reduced-motion/);
-  assert.doesNotMatch(css, /gradient\(|backdrop-filter|filter:\s*blur|box-shadow/i);
+  assert.doesNotMatch(css, /backdrop-filter|filter:\s*(?:blur|drop-shadow)\(|(?:box|text)-shadow\s*:(?!\s*none\b)[^;}]+/i);
+  assert.match(css, /@import\s+["']@fontsource(?:-variable)?\/dm-sans(?:\/[^"']+)?["']/);
+  assert.match(baseCss, /@import\s+["']\.\/portfolio\.css["']/);
+  assert.doesNotMatch(css, /fonts\.googleapis|fonts\.gstatic|@import\s+["']https?:/);
+  assert.doesNotMatch(css, /animation:[^;}]*infinite/);
+  assert.doesNotMatch(portfolioCss, /@keyframes/);
+  // Gradients draw the reference's fixed grids, dots, hatching and texture masks.
+  // Their styles must not introduce motion, blur, or animated background positions.
+  for (const block of portfolioCss.matchAll(/([^{}]+)\{([^{}]*gradient\([^{}]*)\}/g)) {
+    assert.doesNotMatch(block[2], /animation\s*:(?!\s*none\b)[^;}]+/i);
+    assert.doesNotMatch(block[2], /transition\s*:[^;}]*(?:\ball\b|background-position|transform)/i);
+  }
+  const pkg = JSON.parse(await read("package.json"));
+  assert.equal(pkg.scripts.build, "vite build");
+  assert.equal(pkg.scripts.predev, undefined);
 });
 
-test("dashboard rail stays narrow and left aligned", async () => {
-  const css = await read("src/style.css");
-  assert.match(css, /grid-template-columns:\s*220px minmax\(0, 1fr\)/);
-  assert.match(css, /\.dashboard-sidebar nav \{[^}]*justify-content:\s*stretch/s);
-  assert.match(css, /\.dashboard-body \.site-header \{ border-bottom:/);
+test("dashboard keeps distinct labeled global navigation and account views", async () => {
+  const doc = parse(await read("dashboard/index.html"));
+  const globalNav = doc.querySelector('header nav[aria-label="Primary navigation"]');
+  const accountNav = doc.querySelector('aside nav[aria-label="Account dashboard"]');
+  assert.ok(globalNav);
+  assert.ok(accountNav);
+  assert.ok(!globalNav.contains(accountNav));
+  const buttons = [...accountNav.querySelectorAll("button[data-view-target]")];
+  assert.deepEqual(buttons.map((button) => button.dataset.viewTarget), ["overview", "profile", "connections", "accounts", "security", "tickets"]);
+  for (const button of buttons) {
+    assert.ok(button.textContent.trim(), "tabs retain visible text labels");
+    assert.equal(button.type, "button");
+    const view = doc.querySelector(`[data-dashboard-view="${button.dataset.viewTarget}"]`);
+    assert.ok(view);
+    const heading = doc.getElementById(view.getAttribute("aria-labelledby"));
+    assert.ok(heading && view.contains(heading));
+    assert.equal(heading.getAttribute("tabindex"), "-1", "view headings accept programmatic focus");
+  }
 });
 
-test("account menu pointer stays centered beneath the enlarged avatar", async () => {
-  const css = await read("src/style.css");
-  assert.match(css, /\.account-avatar \{ width:\s*46px; height:\s*46px/);
-  assert.match(css, /\.account-menu::before \{[^}]*right:\s*29px[^}]*border-bottom:\s*8px solid #090a0b/s);
-  assert.match(css, /\.account-menu \{[^}]*background:\s*#090a0b/s);
+test("account menu keeps capability-gated destinations and keyboard dismissal", async () => {
+  const source = (await read("src/account-header.js")).replace(/^import[^\n]+;\r?$/gm, "");
+  for (const owner of [false, true]) {
+    const dom = new JSDOM('<body><div data-account-control></div></body>', { runScripts: "outside-only", url: "https://bloomclient.org/" });
+    const { window } = dom;
+    window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+    window.createAccountMenuMotion = createAccountMenuMotion;
+    window.getCachedAccountPreview = () => null;
+    window.getAccount = async () => ({ user: { id: "fixture", name: "Fixture User", email: "fixture@example.test", image: "/fixture-profile.png" } });
+    window.getAccountCapabilities = async () => ({ owner });
+    window.safeAvatar = (image) => {
+      const avatar = window.document.createElement("img");
+      avatar.src = image;
+      return avatar;
+    };
+    window.addAnotherAccount = () => {};
+    window.signOutCurrentAccount = async () => {};
+    window.eval(source);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const control = window.document.querySelector("[data-account-control]");
+    const trigger = control.querySelector("button[aria-haspopup=menu]");
+    const menu = control.querySelector("[role=menu]");
+    assert.ok(trigger && menu);
+    assert.equal(menu.hidden, true);
+    assert.equal(Boolean(menu.querySelector('a[href="/owner/"]')), owner);
+    assert.ok(menu.querySelector('a[href="/dashboard/"]'));
+    assert.equal(menu.querySelector('[role="group"][aria-label="Dashboards"]').children.length, owner ? 2 : 1);
+    assert.equal(menu.querySelector('[role="group"][aria-label="Account actions"]').children.length, 2);
+    assert.equal(trigger.querySelector("img").getAttribute("src"), "/fixture-profile.png");
+    trigger.click();
+    assert.equal(menu.hidden, false);
+    assert.equal(trigger.getAttribute("aria-expanded"), "true");
+    window.document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.equal(menu.hidden, true);
+    assert.equal(trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(window.document.activeElement, trigger);
+    const items = [...menu.querySelectorAll('[role="menuitem"]')];
+    trigger.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    assert.equal(menu.hidden, false);
+    assert.equal(window.document.activeElement, items[0]);
+    items[0].dispatchEvent(new window.KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true }));
+    assert.equal(window.document.activeElement, items.at(-1));
+    items.at(-1).dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    assert.equal(window.document.activeElement, items[0]);
+    const outside = window.document.createElement("button");
+    window.document.body.append(outside);
+    outside.focus();
+    assert.equal(menu.hidden, true);
+    outside.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.equal(window.document.activeElement, outside, "a closed menu never steals Escape focus");
+    assert.equal(trigger.querySelector(".account-trigger-label").textContent, "Fixture User");
+    trigger.click();
+    window.dispatchEvent(new window.PageTransitionEvent('pageshow', { persisted: false }));
+    assert.equal(menu.hidden, false, 'a late initial pageshow must not close an opened menu');
+    window.dispatchEvent(new window.PageTransitionEvent('pageshow', { persisted: true }));
+    assert.equal(menu.hidden, true, 'history restoration resets stale menu state');
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+    dom.window.close();
+  }
+});
+
+test("account links finish the stack before handing off to the existing page transition", async () => {
+  const source = (await read("src/account-header.js")).replace(/^import[^\n]+;\r?$/gm, "");
+  const dom = new JSDOM('<body><div data-account-control></div></body>', { runScripts: "outside-only", url: "https://bloomclient.org/" });
+  const { window } = dom, calls = [], destinations = [];
+  window.getCachedAccountPreview = () => null;
+  window.getAccount = async () => ({ user: { id: "fixture", name: "Fixture", email: "fixture@example.test" } });
+  window.getAccountCapabilities = async () => ({ owner: true });
+  window.safeAvatar = () => window.document.createElement("span");
+  window.addAnotherAccount = () => {};
+  window.signOutCurrentAccount = async () => {};
+  window.bloomNavigate = href => destinations.push(href);
+  window.createAccountMenuMotion = menu => createAccountMenuMotion(menu, { animateValue(from, to, options) {
+    const call = { stop() {}, finish() { options.onUpdate(to); options.onComplete(); } };
+    calls.push(call); return call;
+  } });
+  window.eval(source);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const doc = window.document, trigger = doc.querySelector('.account-trigger'), menu = doc.querySelector('.account-menu');
+  trigger.click(); calls[0].finish();
+  const link = menu.querySelector('a[href="/dashboard/"]');
+  const click = new window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+  link.dispatchEvent(click);
+  assert.equal(click.defaultPrevented, true);
+  assert.deepEqual(destinations, []);
+  assert.equal(menu.inert, true); assert.equal(menu.hidden, false);
+  trigger.click();
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false', 'a committed navigation cannot reopen the outgoing menu');
+  menu.querySelector('a[href="/owner/"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+  calls[1].finish();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(menu.hidden, true);
+  assert.deepEqual(destinations, ['https://bloomclient.org/dashboard/']);
+  window.close();
 });
 
 test("sign in and dashboard expose real account controls", async () => {
@@ -81,7 +214,7 @@ test("sign in and dashboard expose real account controls", async () => {
 
 test("the top-level destinations are real standalone pages", async () => {
   const pages = await Promise.all(["changelog/index.html", "tickets/index.html", "team/index.html", "community/index.html"].map(read));
-  assert.match(pages[0], /Version 1\.1\.5|VERSION 1\.1\.5/);
+  assert.match(pages[0], /release-timeline/);
   assert.match(pages[1], /My Tickets/);
   assert.match(pages[2], /AI assists/i);
   assert.match(pages[3], /discord\.gg\/9GbQxVCBhX/);
@@ -92,7 +225,7 @@ test("team and community use real structured destinations", async () => {
   const [team, community] = await Promise.all([read("team/index.html"), read("community/index.html")]);
   assert.match(team, /class="team-owner"/);
   assert.match(team, /class="team-work-list"/);
-  assert.match(team, /A tool, not the owner/);
+  assert.match(team, /AI-assisted development/);
   assert.match(community, /class="community-routes"/);
   assert.match(community, /discord\.gg\/9GbQxVCBhX/);
   assert.match(community, /Parksdotjar\/BloomClient-V2/);
@@ -114,6 +247,19 @@ test("every page uses the packaged Bloom favicon", async () => {
   for (const page of pages) assert.match(page, /href="\/favicon\.ico" type="image\/x-icon"/);
 });
 
+test("all website surfaces load the shared local UI layer before feature scripts", async () => {
+  for (const path of pagePaths) {
+    const doc = parse(await read(path));
+    const scripts = [...doc.querySelectorAll('script[type="module"][src]')];
+    assert.equal(scripts[0]?.getAttribute("src"), "/src/ui.js", `${path} initializes shared icons and motion first`);
+    assert.ok(doc.querySelector('link[rel="stylesheet"][href="/src/style.css"]'), `${path} shares the design system`);
+    const csp = doc.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute("content");
+    assert.ok(csp?.includes("default-src 'self'"), `${path} retains same-origin defaults`);
+    assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+    assert.equal(doc.querySelectorAll("iframe, [data-client-demo]").length, 0);
+  }
+});
+
 test("native Social connection always requires explicit account approval", async () => {
   const [html, connected, script] = await Promise.all([read("connect/index.html"), read("connect/connected/index.html"), read("src/connect.js")]);
   assert.match(html, /Connect Bloom Client/);
@@ -132,25 +278,24 @@ test("native Social connection always requires explicit account approval", async
 test("the changelog is a real filterable release timeline", async () => {
   const [html, script] = await Promise.all([read("changelog/index.html"), read("src/changelog.js")]);
   assert.match(html, /class="release-timeline"/);
-  assert.match(html, /Version 1\.1\.6/);
-  assert.match(html, /datetime="2026-10-08"/);
-  assert.match(html, /Version 1\.1\.5/);
-  assert.match(html, /Version 1\.1\.4/);
-  assert.match(html, /Version 1\.1\.2/);
-  assert.match(html, /Version 1\.1\.1/);
-  assert.match(html, /Version 1\.1\.0/);
-  assert.match(html, /Version 1\.0\.9/);
-  assert.match(html, /Version 1\.0\.8/);
+  const entries = JSON.parse(await read("server/content/seed.json"));
+  assert.equal(entries.length, 8);
+  assert.equal(entries[0].version, "1.1.6");
+  assert.equal(entries[0].date, "2026-10-08");
+  assert.match(script, /EventSource/);
+  assert.match(script, /v1\/content\/changelog/);
   assert.match(html, /Filter updates/);
   assert.match(html, /data-filter="new"/);
-  assert.match(html, /data-change-type="fixed"/);
+  assert.ok(entries.some(e => e.markdown.includes("## Fix")));
   assert.match(script, /aria-pressed/);
   assert.match(script, /group\.hidden/);
 });
 
 test("tickets are account-backed with a progressive real submission flow", async () => {
   const [html, script, legacy] = await Promise.all([read("tickets/index.html"), read("src/tickets.js"), read("src/support-redirect.js")]);
-  assert.match(html, /bloom-ticket-bunny\.png/);
+  const signedOut = parse(html).querySelector("[data-tickets-signed-out]");
+  assert.equal(signedOut.querySelector("h2").textContent, "Sign in to use tickets");
+  assert.equal(signedOut.querySelector("a").getAttribute("href"), "/signin/?returnTo=%2Ftickets%2F");
   assert.match(html, /No ticket history|data-public-ticket-list/);
   assert.match(html, /data-form-step="category"/);
   assert.match(html, /data-form-step="issue"/);
@@ -186,16 +331,25 @@ test("tickets have real user and owner surfaces", async () => {
   assert.match(header, /Owner dashboard/);
 });
 
-test("ticket conversations use compact neutral controls", async () => {
-  const [dashboard, ownerScript, css] = await Promise.all([read("dashboard/index.html"), read("src/owner.js"), read("src/style.css")]);
-  assert.match(dashboard, /aria-label="Send reply"/);
-  assert.match(dashboard, /m21 3-7\.6 18/);
-  assert.match(dashboard, /<header><div><h2 data-ticket-subject/);
+test("ticket conversations preserve labeled reply controls and message state hooks", async () => {
+  const [dashboard, ownerScript, ticketsScript] = await Promise.all([read("dashboard/index.html"), read("src/owner.js"), read("src/dashboard-tickets.js")]);
+  const doc = parse(dashboard);
+  const thread = doc.querySelector("[data-ticket-thread]");
+  assert.ok(thread.hidden, "conversation is hidden until a ticket is opened");
+  assert.equal(thread.getAttribute("aria-live"), "polite");
+  assert.ok(thread.querySelector("[data-ticket-subject]"));
+  assert.ok(thread.querySelector("[data-ticket-status]"));
+  assert.ok(thread.querySelector("[data-ticket-messages]"));
+  assert.equal(thread.querySelector("[data-ticket-back]").getAttribute("aria-label"), "Back to tickets");
+  const reply = thread.querySelector("form[data-ticket-reply-form]");
+  const message = reply.elements.namedItem("message");
+  assert.ok(message.required);
+  assert.equal(message.maxLength, 5000);
+  assert.ok(reply.querySelector(`label[for="${message.id}"]`)?.textContent.trim());
+  assert.equal(reply.querySelector('button[aria-label="Send reply"]').type, "submit");
   assert.match(ownerScript, /aria-label\", \"Send reply/);
-  assert.match(css, /\.ticket-message \{ width: fit-content;[^}]*max-width: min\(66%, 620px\)/s);
-  assert.match(css, /\.ticket-message\[data-author="user"\] p \{ border-color: #2c3138;[^}]*background: #101214/s);
-  assert.match(css, /\.ticket-reply textarea \{ min-height: 46px; height: 46px/);
-  assert.match(css, /appearance: none;[^}]*background-image: url/s);
+  assert.match(ticketsScript, /body\.textContent = message\.body/);
+  assert.match(ticketsScript, /article\.dataset\.author = message\.authorRole/);
 });
 
 test("privacy and terms are complete standalone legal pages", async () => {

@@ -1,8 +1,11 @@
 import { createTicket, formatTicketDate, getTicket, listTickets, replyToTicket, ticketStatus } from "./tickets-api.js";
+import { bindTicketDraft } from "./ticket-drafts.js";
+import { ticketFromHash, ticketHash } from "./ticket-navigation.js";
+import { retryState } from "./retry-state.js";
 
 const categoryNames = { technical: "Technical issue", launcher: "Launcher or update", cosmetics: "Locker or cosmetics", account: "Account", other: "Other" };
 
-export function initializeDashboardTickets({ notify }) {
+export function initializeDashboardTickets({ notify, userId }) {
   const home = document.querySelector("[data-ticket-home]");
   const list = document.querySelector("[data-ticket-list]");
   const compose = document.querySelector("[data-ticket-compose]");
@@ -11,6 +14,10 @@ export function initializeDashboardTickets({ notify }) {
   const replyForm = document.querySelector("[data-ticket-reply-form]");
   let openTicketId = null;
   let pollTimer = null;
+  let requestNumber = 0;
+  let replyDraft;
+  let messageSignature = '';
+  const createDraft = bindTicketDraft(createForm, { userId, scope: 'dashboard-create', fields: ['category', 'subject', 'message'] });
 
   const show = (panel) => {
     home.hidden = panel !== home;
@@ -65,7 +72,7 @@ export function initializeDashboardTickets({ notify }) {
         list.append(button);
       }
     } catch {
-      list.innerHTML = '<p class="ticket-empty">Your tickets could not be loaded. Try again shortly.</p>';
+      retryState(list, 'Your tickets could not be loaded.', renderList);
     }
   };
 
@@ -76,6 +83,12 @@ export function initializeDashboardTickets({ notify }) {
     status.dataset.status = result.ticket.status;
     status.textContent = ticketStatus[result.ticket.status] || result.ticket.status;
     const messages = document.querySelector("[data-ticket-messages]");
+    const signature = JSON.stringify(result.messages);
+    if (signature === messageSignature) return;
+    const nearBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 60;
+    const previousTop = messages.scrollTop;
+    const first = !messageSignature;
+    messageSignature = signature;
     messages.replaceChildren();
     for (const message of result.messages) {
       const article = document.createElement("article");
@@ -93,39 +106,58 @@ export function initializeDashboardTickets({ notify }) {
       article.append(label, body);
       messages.append(article);
     }
-    messages.scrollTop = messages.scrollHeight;
+    messages.scrollTop = first || nearBottom ? messages.scrollHeight : previousTop;
   };
 
   const refreshThread = async ({ quiet = false } = {}) => {
     if (!openTicketId) return;
-    try { renderThread(await getTicket(openTicketId)); }
-    catch { if (!quiet) notify("This ticket could not be loaded.", "error"); }
+    const id = openTicketId, request = ++requestNumber;
+    try {
+      const result = await getTicket(id);
+      if (id === openTicketId && request === requestNumber) {
+        renderThread(result); replyForm.hidden = false;
+      }
+    } catch (error) {
+      if (id !== openTicketId || request !== requestNumber) return;
+      if (!quiet || !messageSignature) {
+        replyForm.hidden = true;
+        retryState(document.querySelector('[data-ticket-messages]'), error.status === 404 || error.status === 403 ? 'This ticket is unavailable for this account.' : 'This conversation could not be loaded.', () => refreshThread());
+      }
+    }
   };
 
   const openThread = async (id) => {
     openTicketId = id;
+    if (location.hash !== ticketHash(id)) history.pushState(null, '', ticketHash(id));
+    replyDraft?.dispose();
+    replyForm.reset();
+    replyDraft = bindTicketDraft(replyForm, { userId, scope: `reply:${id}`, fields: ['message'] });
+    messageSignature = '';
+    replyForm.hidden = true;
     show(thread);
     document.querySelector("[data-ticket-messages]").innerHTML = '<p class="ticket-empty">Loading conversation…</p>';
     await refreshThread();
+    if (openTicketId !== id) return;
     clearInterval(pollTimer);
     pollTimer = setInterval(() => {
-      if (location.hash === "#tickets" && !thread.hidden) refreshThread({ quiet: true });
+      if (location.hash.startsWith("#tickets") && !thread.hidden && !document.hidden) refreshThread({ quiet: true });
     }, 10_000);
   };
 
   document.querySelector("[data-new-ticket]").addEventListener("click", () => show(compose));
   document.querySelector("[data-close-compose]").addEventListener("click", () => show(home));
-  document.querySelector("[data-ticket-back]").addEventListener("click", async () => { openTicketId = null; clearInterval(pollTimer); show(home); await renderList(); });
+  document.querySelector("[data-ticket-back]").addEventListener("click", async () => { history.pushState(null, '', '#tickets'); openTicketId = null; replyDraft?.dispose(); clearInterval(pollTimer); show(home); await renderList(); });
 
   createForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = createForm.querySelector("button[type=submit]");
     const data = new FormData(createForm);
+    const submitted = createDraft.snapshot();
     button.disabled = true;
     notify("Sending your ticket…", "info");
     try {
       const result = await createTicket({ category: data.get("category"), subject: data.get("subject"), message: data.get("message") });
-      createForm.reset();
+      if (createDraft.clear(submitted)) createForm.reset();
       notify("Ticket sent to Bloom Support.", "success");
       await openThread(result.ticket.id);
     } catch (error) {
@@ -138,17 +170,28 @@ export function initializeDashboardTickets({ notify }) {
     const input = replyForm.elements.message;
     const message = input.value.trim();
     if (!message || !openTicketId) return;
+    const id = openTicketId, submittedDraft = replyDraft, submitted = replyDraft.snapshot();
     const button = replyForm.querySelector("button");
     button.disabled = true;
     try {
-      await replyToTicket(openTicketId, message);
-      input.value = "";
+      await replyToTicket(id, message);
+      const cleared = submittedDraft.clear(submitted);
+      if (id === openTicketId && cleared) input.value = "";
       notify("Reply sent.", "success");
-      await refreshThread();
+      if (id === openTicketId) await refreshThread();
     } catch { notify("Your reply could not be sent.", "error"); }
     finally { button.disabled = false; }
   });
 
+  function route() {
+    const id = ticketFromHash(location.hash);
+    if (id) { if (id !== openTicketId) void openThread(id); }
+    else if (location.hash === '#tickets') {
+      openTicketId = null; ++requestNumber; replyDraft?.dispose(); clearInterval(pollTimer); show(home); void renderList();
+    } else { openTicketId = null; ++requestNumber; replyDraft?.dispose(); clearInterval(pollTimer); }
+  }
+  document.addEventListener('bloom:dashboard-view', route);
+  window.addEventListener('popstate', route);
   renderList();
   return { refresh: renderList };
 }

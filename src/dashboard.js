@@ -1,6 +1,7 @@
 import { addAnotherAccount, authClient, getAccount, getAuthConfig, getSavedAccounts, safeAvatar, signOutCurrentAccount } from "./auth-client.js";
 import { notify } from "./notification-bar.js";
 import { initializeDashboardTickets } from "./dashboard-tickets.js";
+import { clearTicketDrafts } from "./ticket-drafts.js";
 
 const providerNames = { google: "Google", github: "GitHub" };
 const views = [...document.querySelectorAll("[data-dashboard-view]")];
@@ -17,16 +18,18 @@ const closeConnectionHelp = () => {
 };
 
 const setView = (requestedView) => {
-  const name = validViews.has(requestedView) ? requestedView : "overview";
+  const requestedName = requestedView.split('/')[0];
+  const name = validViews.has(requestedName) ? requestedName : "overview";
   for (const view of views) view.hidden = view.dataset.dashboardView !== name;
   for (const item of sidebarTabs) {
     const active = item.dataset.viewTarget === name;
     item.classList.toggle("active", active);
     item.setAttribute("aria-current", active ? "page" : "false");
   }
-  history.replaceState(null, "", `#${name}`);
+  history.replaceState(null, "", name === 'tickets' && requestedView.startsWith('tickets/') ? `#${requestedView}` : `#${name}`);
   document.querySelector(`[data-dashboard-view="${name}"] h1`)?.focus({ preventScroll: true });
   closeConnectionHelp();
+  document.dispatchEvent(new CustomEvent('bloom:dashboard-view', { detail: { name } }));
 };
 
 const renderIdentity = () => {
@@ -52,7 +55,7 @@ const renderConnections = async () => {
     const linked = account.accounts.find((item) => item.providerId === provider);
     const row = document.createElement("div");
     row.className = "connection-row";
-    row.innerHTML = `<span class="provider-mark" aria-hidden="true"><img src="/${provider}-mark.svg" alt="" /></span><div><strong>${providerNames[provider]}</strong><span>${linked ? "Connected to this Bloom account" : "Not connected"}</span></div>`;
+    row.innerHTML = `<span class="provider-mark" aria-hidden="true"><img src="/${provider}-mark.svg${provider === "github" ? "?v=2026-11-10" : ""}" alt="" /></span><div><strong>${providerNames[provider]}</strong><span>${linked ? "Connected to this Bloom account" : "Not connected"}</span></div>`;
     const action = document.createElement("button");
     action.type = "button";
     if (linked) {
@@ -130,9 +133,9 @@ const renderSavedAccounts = async () => {
 
 async function initialize() {
   try { account = await getAccount(); } catch (error) { notify(error.message || "The Bloom account service is unavailable.", "error"); return; }
-  if (!account) { location.replace(`/signin/?return=${encodeURIComponent("/dashboard/")}`); return; }
+  if (!account) { location.replace(`/signin/?return=${encodeURIComponent('/dashboard/' + location.hash)}`); return; }
   renderIdentity();
-  initializeDashboardTickets({ notify });
+  initializeDashboardTickets({ notify, userId: account.user.id });
   setView(location.hash.slice(1));
   try {
     await Promise.all([renderConnections(), renderSavedAccounts()]);
@@ -198,6 +201,7 @@ document.querySelector("[data-delete-account]").addEventListener("click", async 
   if (!confirm("Permanently delete this Bloom account and disconnect its sign-in providers?")) return;
   notify("Deleting account…", "info");
   const result = await authClient.deleteUser({ callbackURL: "/" });
+  if (!result.error) clearTicketDrafts(account.user.id);
   if (result.error) notify(result.error.message || "Account could not be deleted. Sign in again and retry.", "error");
 });
 

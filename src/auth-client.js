@@ -1,5 +1,6 @@
 import { createAuthClient } from "better-auth/client";
 import { multiSessionClient } from "better-auth/client/plugins";
+import { clearTicketDrafts } from "./ticket-drafts.js";
 
 export const authClient = createAuthClient({ plugins: [multiSessionClient()] });
 
@@ -50,9 +51,10 @@ export async function signOutCurrentAccount(userId) {
   const active = sessions.find((entry) => entry.user.id === userId);
   if (active) {
     const result = await authClient.multiSession.revoke({ sessionToken: active.session.token });
-    if (!result.error) { clearAccountPreview(); return; }
+    if (!result.error) { clearTicketDrafts(userId); clearAccountPreview(); return; }
   }
   await authClient.signOut();
+  clearTicketDrafts(userId);
   clearAccountPreview();
 }
 

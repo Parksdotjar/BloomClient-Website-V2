@@ -1,0 +1,46 @@
+/* Functional feedback borrows the existing frame and rules. No idle animation. */
+.notification-frame {
+  position: fixed; z-index: 900; inset: auto 0 env(safe-area-inset-bottom, 0px);
+  width: min(var(--content), calc(100vw - 144px)); height: 0;
+  margin-inline: auto; pointer-events: none;
+}
+.notification-frame::before {
+  content: ""; position: absolute; inset: auto 0 0; height: 1px; background: #343434;
+}
+.notification-frame .site-notification {
+  position: absolute; inset: auto 0 0; width: min(620px, 100%); max-width: 100%;
+  min-height: 48px; margin: 0 auto; padding: 0 24px;
+  border: 1px solid #484848; border-bottom: 0; border-radius: 0;
+  background: #101010; transform: none; opacity: 1;
+  clip-path: inset(calc(100% - 1px) 0px 0px 0px);
+}
+.notification-frame .site-notification::before { display: none; }
+.notification-frame .site-notification > .notification-message {
+  width: 100%; padding: 15px 0; color: #eeeeed;
+  font: 400 13px/1.6 var(--font); text-align: left; overflow-wrap: anywhere;
+}
+.notification-frame .site-notification[data-kind="error"] { border-top-color: #c68c8c; }
+.notification-frame .site-notification[hidden] { display: none; }
+
+.dashboard-workspace[data-dashboard-trace] { position: relative; }
+[data-dashboard-trace] .dashboard-sidebar nav button.active::before { display: none; }
+.dashboard-trace-marker {
+  position: absolute; left: 0; top: 0; height: 1px; z-index: 2;
+  background: var(--accent); pointer-events: none;
+}
+.dashboard-trace-marker[hidden] { display: none; }
+.dashboard-trace-line {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2;
+  fill: none; stroke: var(--accent); stroke-width: 1; stroke-linecap: butt;
+  pointer-events: none; overflow: hidden; opacity: 0;
+}
+.dashboard-trace-line path { stroke-dasharray: 1; }
+.jump-feedback {
+  position: absolute; z-index: 2; pointer-events: none; color: var(--accent);
+}
+.jump-feedback[hidden] { display: none; }
+.jump-feedback > span { position: absolute; width: 10px; height: 10px; border: 0 solid currentColor; }
+.jump-feedback > span:first-child { left: 0; top: 0; border-top-width: 1px; border-left-width: 1px; }
+.jump-feedback > span:last-child { right: 0; bottom: 0; border-bottom-width: 1px; border-right-width: 1px; }
+@media(max-width:1050px) { .notification-frame { width: calc(100vw - 80px); } }
+@media(max-width:650px) { .notification-frame { width: calc(100vw - 32px); } }

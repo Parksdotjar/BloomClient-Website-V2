@@ -1,5 +1,7 @@
 import { getAccount } from "./auth-client.js";
 import { notify } from "./notification-bar.js";
+import { bindTicketDraft } from "./ticket-drafts.js";
+import { retryState } from "./retry-state.js";
 import { formatTicketDate, getAccountCapabilities, getTicket, listOwnerTickets, replyToTicket, setTicketStatus, ticketStatus } from "./tickets-api.js";
 
 const panels = [...document.querySelectorAll("[data-owner-panel]")];
@@ -8,6 +10,9 @@ const categoryNames = { technical: "Technical", launcher: "Launcher", cosmetics:
 let allTickets = [];
 let selectedTicketId = null;
 let pollTimer = null;
+let userId;
+let replyDraft;
+let threadSignature = '';
 
 const setView = (name) => {
   for (const panel of panels) panel.hidden = panel.dataset.ownerPanel !== name;
@@ -75,6 +80,16 @@ const loadQueue = async () => {
 const renderOwnerThread = (result) => {
   const ticket = allTickets.find((item) => item.id === result.ticket.id) || result.ticket;
   const panel = document.querySelector("[data-owner-thread]");
+  const signature = JSON.stringify(result);
+  if (threadSignature === signature) return;
+  threadSignature = signature;
+  const existingForm = panel.querySelector('form');
+  const oldMessages = panel.querySelector('.ticket-messages');
+  const previousTop = oldMessages?.scrollTop || 0;
+  const nearBottom = !oldMessages || oldMessages.scrollHeight - oldMessages.scrollTop - oldMessages.clientHeight < 60;
+  const focused = existingForm?.contains(document.activeElement) ? document.activeElement : null;
+  const selection = focused && typeof focused.setSelectionRange === 'function' ? [focused.selectionStart, focused.selectionEnd] : null;
+  existingForm?.remove();
   panel.replaceChildren();
   const header = document.createElement("header");
   const heading = document.createElement("div");
@@ -94,17 +109,25 @@ const renderOwnerThread = (result) => {
     const body = document.createElement("p"); body.textContent = message.body;
     label.append(author, time); article.append(label, body); messages.append(article);
   }
+  if (existingForm) {
+    panel.append(header, messages, existingForm);
+    messages.scrollTop = nearBottom ? messages.scrollHeight : previousTop;
+    if (focused) { focused.focus({ preventScroll: true }); if (selection) focused.setSelectionRange(...selection); }
+    return;
+  }
   const form = document.createElement("form"); form.className = "ticket-reply owner-ticket-reply";
-  const input = document.createElement("textarea"); input.name = "message"; input.maxLength = 5000; input.required = true; input.rows = 1; input.placeholder = "Reply as Bloom Support…";
+  const input = document.createElement("textarea"); input.name = "message"; input.maxLength = 5000; input.required = true; input.rows = 1; input.placeholder = "Reply as Bloom Support…"; input.setAttribute("aria-label", "Reply as Bloom Support");
   const send = document.createElement("button"); send.type = "submit"; send.setAttribute("aria-label", "Send reply"); send.title = "Send reply"; send.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 3-7.6 18-3.2-7.2L3 10.6 21 3Z"/><path d="m10.2 13.8 4.5-4.5"/></svg>';
   form.append(input, send);
-  form.addEventListener("submit", async (event) => { event.preventDefault(); const message = input.value.trim(); if (!message) return; send.disabled = true; try { await replyToTicket(result.ticket.id, message); input.value = ""; notify("Reply sent.", "success"); await loadQueue(); await refreshOpenTicket(); } catch { notify("Reply could not be sent.", "error"); } finally { send.disabled = false; } });
+  replyDraft?.dispose();
+  const draft = replyDraft = bindTicketDraft(form, { userId, scope: `reply:${result.ticket.id}`, fields: ['message'] });
+  form.addEventListener("submit", async (event) => { event.preventDefault(); const message = input.value.trim(); if (!message) return; const submitted = draft.snapshot(); send.disabled = true; try { await replyToTicket(result.ticket.id, message); if (draft.clear(submitted)) input.value = ""; notify("Reply sent.", "success"); await loadQueue(); await refreshOpenTicket(); } catch { notify("Reply could not be sent.", "error"); } finally { send.disabled = false; } });
   panel.append(header, messages, form);
   messages.scrollTop = messages.scrollHeight;
 };
 
-const refreshOpenTicket = async () => { if (selectedTicketId) renderOwnerThread(await getTicket(selectedTicketId)); };
-const openTicket = async (id) => { selectedTicketId = id; renderQueue(); document.querySelector("[data-owner-thread]").innerHTML = '<p class="ticket-empty">Loading conversation…</p>'; try { await refreshOpenTicket(); } catch { notify("Ticket could not be loaded.", "error"); } };
+const refreshOpenTicket = async () => { const id = selectedTicketId; if (id) { const result = await getTicket(id); if (selectedTicketId === id) renderOwnerThread(result); } };
+const openTicket = async (id) => { selectedTicketId = id; threadSignature = ''; replyDraft?.dispose(); renderQueue(); document.querySelector("[data-owner-thread]").innerHTML = '<p class="ticket-empty">Loading conversation…</p>'; try { await refreshOpenTicket(); } catch { if (selectedTicketId === id) retryState(document.querySelector('[data-owner-thread]'), 'Ticket could not be loaded.', () => openTicket(id)); } };
 
 for (const button of viewButtons) button.addEventListener("click", () => setView(button.dataset.ownerView));
 for (const button of document.querySelectorAll("[data-owner-open-filter]")) button.addEventListener("click", () => { document.querySelector("[data-owner-filter]").value = button.dataset.ownerOpenFilter; setView("tickets"); renderQueue(); });
@@ -115,7 +138,9 @@ async function initialize() {
   if (!account) { location.replace(`/signin/?return=${encodeURIComponent("/owner/")}`); return; }
   const capabilities = await getAccountCapabilities().catch(() => ({ owner: false }));
   if (!capabilities.owner) { sessionStorage.setItem("bloom-dashboard-notice", "Owner access is required."); location.replace("/dashboard/"); return; }
-  try { await loadQueue(); } catch { notify("The support queue could not be loaded.", "error"); }
+  userId = account.user.id;
+  const retryQueue = async () => { try { await loadQueue(); } catch { for (const target of document.querySelectorAll('[data-owner-recent-list], [data-owner-ticket-list]')) retryState(target, 'The support queue could not be loaded.', retryQueue); } };
+  await retryQueue();
   pollTimer = setInterval(async () => { if (!document.hidden) { try { await loadQueue(); await refreshOpenTicket(); } catch {} } }, 12_000);
 }
 

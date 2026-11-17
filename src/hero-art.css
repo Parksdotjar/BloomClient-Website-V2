@@ -1,0 +1,89 @@
+/* Each header has one authored composition. No runtime drawing or random seed. */
+.grid-art.hero-art {
+  --art-accent: var(--page-art-accent, 128 190 225);
+  mask-image: linear-gradient(90deg, #000 0%, #000 8%, #000b 18%, transparent 34%, transparent 66%, #000b 82%, #000 92%, #000 100%);
+}
+.hero-art .hero-art-field {
+  inset: 0;
+  opacity: .14;
+  mask-image: linear-gradient(90deg, #000, transparent 30%, transparent 70%, #000);
+}
+.hero-art .hero-art-drawing {
+  position: absolute;
+  top: 50%;
+  width: 27%;
+  max-width: 320px;
+  height: auto;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: rgb(var(--art-accent) / .52);
+  stroke-width: 1;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  overflow: visible;
+}
+.hero-art .hero-art-left { left: -18px; }
+.hero-art .hero-art-right { right: -18px; }
+.hero-art .art-guide { stroke: rgb(var(--art-accent) / .2); }
+.hero-art .art-dash { stroke-dasharray: 3 6; }
+.hero-art .art-wash { fill: rgb(var(--art-accent) / .045); stroke: none; }
+.hero-art .art-emphasis { stroke: rgb(var(--art-accent) / .8); }
+
+/* Home: enlarged petal details from the unchanged, original flower asset. */
+.hero-art--home .hero-art-field {
+  opacity: .06;
+  background: linear-gradient(rgb(var(--art-accent) / .65) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--art-accent) / .65) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.hero-art--home .bloom-petal-study { width: 31%; max-width: 365px; height: auto; }
+.hero-art--home .bloom-petal-study--left { left: 0; top: -1%; }
+.hero-art--home .bloom-petal-study--right { right: 0; bottom: -3%; }
+.hero-art--home .bloom-petal-guide { stroke: rgb(var(--art-accent) / .15); stroke-width: 1; stroke-dasharray: 2 7; }
+.hero-art--home .bloom-petal-measure { stroke: rgb(var(--art-accent) / .3); stroke-width: 1; }
+
+/* Changelog: horizontal record bands, staggered edges, a continuous spine. */
+.hero-art--changelog .hero-art-field {
+  background: repeating-linear-gradient(0deg, transparent 0 47px, rgb(var(--art-accent) / .65) 47px 48px);
+}
+.hero-art--changelog .hero-art-right { top: 58%; }
+
+/* Tickets: perforated stock, detached edges and registration bars. */
+.hero-art--tickets .hero-art-field {
+  background: repeating-linear-gradient(90deg, transparent 0 23px, rgb(var(--art-accent) / .5) 23px 24px);
+  mask-image: linear-gradient(90deg, #000, transparent 21%, transparent 79%, #000);
+}
+.hero-art--tickets .hero-art-left { left: -30px; top: 54%; }
+.hero-art--tickets .hero-art-right { right: -32px; top: 46%; }
+
+/* Team: construction arcs and measured, open corners. */
+.hero-art--team .hero-art-field {
+  background: linear-gradient(90deg, transparent 47px, rgb(var(--art-accent) / .5) 48px, transparent 49px);
+  background-size: 96px 100%;
+}
+.hero-art--team .hero-art-left { width: 30%; max-width: 355px; left: -42px; top: 54%; }
+.hero-art--team .hero-art-right { width: 29%; max-width: 340px; right: -38px; top: 45%; }
+
+/* Community: separate paths converge into shared parallel routes. */
+.hero-art--community .hero-art-field {
+  background: repeating-linear-gradient(0deg, transparent 0 63px, rgb(var(--art-accent) / .55) 63px 64px);
+}
+.hero-art--community .hero-art-right { top: 57%; }
+
+/* Legal pages: distinct enclosed boundaries and folded document geometry. */
+.hero-art--privacy .hero-art-field {
+  background: repeating-linear-gradient(135deg, transparent 0 31px, rgb(var(--art-accent) / .4) 31px 32px);
+}
+.hero-art--terms .hero-art-field {
+  background: repeating-linear-gradient(0deg, transparent 0 31px, rgb(var(--art-accent) / .55) 31px 32px);
+}
+@media (max-width: 700px) {
+  .grid-art.hero-art { mask-image: linear-gradient(90deg, #0008, transparent 25%, transparent 75%, #0008); }
+  .hero-art .hero-art-drawing { width: 35%; max-width: 155px; }
+  .hero-art .hero-art-left { left: -28px; }
+  .hero-art .hero-art-right { right: -28px; }
+  .hero-art .hero-art-field { opacity: .1; }
+  .hero-art--home .bloom-petal-study { width: 39%; max-width: 180px; }
+  .hero-art--home .bloom-petal-study image { opacity: .65; }
+  .hero-art--home .bloom-petal-study--left { top: 1%; left: -18px; }
+  .hero-art--home .bloom-petal-study--right { bottom: 1%; right: -18px; }
+}

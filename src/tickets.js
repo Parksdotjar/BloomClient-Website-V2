@@ -1,6 +1,9 @@
 import { getAccount } from "./auth-client.js";
 import { createTicket, formatTicketDate, listTickets, ticketStatus } from "./tickets-api.js";
 import { notify } from "./notification-bar.js";
+import { bindTicketDraft } from "./ticket-drafts.js";
+import { ticketHref } from "./ticket-navigation.js";
+import { retryState } from "./retry-state.js";
 
 const categories = {
   technical: "Technical problem",
@@ -28,6 +31,8 @@ const form = document.querySelector("[data-public-ticket-form]");
 const category = form.elements.category;
 const issue = form.elements.issue;
 let authenticated = false;
+let draft;
+let draftUserId;
 
 const show = (panel) => {
   for (const item of [loading, signedOut, home, create, sent]) item.hidden = item !== panel;
@@ -49,8 +54,10 @@ const renderTickets = async () => {
     const state = document.createElement("div");
     state.className = "public-ticket-empty";
     const image = document.createElement("img");
-    image.src = "/bloom-ticket-bunny.png";
-    image.alt = "Bloom's rabbit mascot working at a laptop";
+    image.src = "/ticket-attention.svg";
+    image.alt = "";
+    image.setAttribute("aria-hidden", "true");
+    image.width = image.height = 100;
     const title = document.createElement("h3");
     title.textContent = "No ticket history";
     const copy = document.createElement("p");
@@ -67,7 +74,7 @@ const renderTickets = async () => {
   for (const ticket of result.tickets) {
     const row = document.createElement("a");
     row.className = "public-ticket-row";
-    row.href = "/dashboard/#tickets";
+    row.href = ticketHref(ticket.id);
     const icon = document.createElement("span");
     icon.className = "public-ticket-icon";
     icon.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v5a3 3 0 0 0 0 6v5H5v-5a3 3 0 0 0 0-6V4Z"/><path d="M12 7v2m0 3v2m0 3v1"/></svg>';
@@ -88,11 +95,13 @@ const renderTickets = async () => {
 };
 
 function startTicket() {
-  form.reset();
+  const selectedIssue = issue.value;
   issue.replaceChildren(new Option("Select an issue", ""));
-  issue.disabled = true;
-  document.querySelector('[data-form-step="issue"]').hidden = true;
-  document.querySelector('[data-form-step="details"]').hidden = true;
+  for (const name of issues[category.value] || []) issue.add(new Option(name, name));
+  issue.value = selectedIssue;
+  issue.disabled = !category.value;
+  document.querySelector('[data-form-step="issue"]').hidden = !category.value;
+  document.querySelector('[data-form-step="details"]').hidden = !issue.value;
   show(create);
 }
 
@@ -115,14 +124,17 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = form.querySelector('button[type="submit"]');
   const data = new FormData(form);
+  const submitted = draft?.snapshot();
   button.disabled = true;
   notify("Sending your ticket…", "info");
   try {
-    await createTicket({
+    const result = await createTicket({
       category: data.get("category"),
       subject: data.get("subject"),
       message: `Issue: ${data.get("issue")}\n\n${data.get("message")}`,
     });
+    if (draft?.clear(submitted)) form.reset();
+    sent.querySelector('a').href = ticketHref(result.ticket.id);
     notify("Ticket sent.", "success");
     show(sent);
   } catch (error) {
@@ -134,15 +146,28 @@ form.addEventListener("submit", async (event) => {
 
 document.querySelectorAll("[data-start-ticket]").forEach((button) => button.addEventListener("click", startTicket));
 document.querySelector("[data-cancel-ticket]").addEventListener("click", () => show(home));
-document.querySelector("[data-return-tickets]").addEventListener("click", async () => { await renderTickets(); show(home); });
+document.querySelector("[data-return-tickets]").addEventListener("click", () => initialize());
 
-try {
-  authenticated = Boolean(await getAccount());
-  if (!authenticated) show(signedOut);
+async function initialize() {
+  show(loading);
+  loading.textContent = 'Loading your tickets…';
+  try {
+  const account = await getAccount();
+  authenticated = Boolean(account);
+  if (!authenticated) { draft?.dispose(); draft = null; draftUserId = null; form.reset(); show(signedOut); }
   else {
+    if (!draft || draftUserId !== account.user.id) {
+      draft?.dispose(); form.reset(); draftUserId = account.user.id;
+      // Populate the dependent select before restoring its saved value.
+      for (const names of Object.values(issues)) for (const name of names) issue.add(new Option(name, name));
+      draft = bindTicketDraft(form, { userId: account.user.id, scope: 'public-create', fields: ['category', 'issue', 'subject', 'message'] });
+      if (draft.restored) notify('Your unfinished ticket was restored on this device.', 'info');
+    }
     await renderTickets();
     show(home);
   }
 } catch {
-  loading.textContent = "Tickets are unavailable right now. Please try again shortly.";
+  retryState(loading, 'Tickets are unavailable right now.', initialize);
 }
+}
+initialize();

@@ -1,0 +1,41 @@
+/* Real document navigation: the browser keeps both viewport snapshots alive.
+   No cloned DOM, scroll interception, route replacement or loading overlay. */
+@view-transition { navigation: auto; }
+
+html { scrollbar-gutter: stable; }
+html[data-bloom-navigation] { background: #0c0c0c; overflow: hidden; }
+html[data-bloom-navigation="arriving"] > body { opacity: 0; }
+
+::view-transition {
+  background: var(--bloom-transition-from, #2465d8) var(--bloom-transition-art-reveal, none) 0 0 / var(--bloom-transition-art-size, 100vw 100vh) no-repeat;
+  animation: bloom-surround-tint 850ms 1105ms linear both;
+}
+::view-transition-group(root) { animation: none; }
+::view-transition-image-pair(root) { isolation: isolate; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  transform-origin: 50% 50%;
+  mix-blend-mode: plus-lighter;
+  backface-visibility: hidden;
+  box-shadow: 0 12px 32px #0005, 0 2px 8px #0003;
+}
+::view-transition-old(root) {
+  /* 850ms recede, 255ms hold, then an 850ms crossfade at fixed scale. */
+  animation: bloom-page-recede 850ms cubic-bezier(.65, 0, .35, 1) both,
+    bloom-page-dissolve 850ms 1105ms linear both;
+}
+::view-transition-new(root) {
+  /* Stay small through the crossfade, then scale up from 1955 to 2805ms. */
+  animation: bloom-page-arrive 850ms 1955ms cubic-bezier(.65, 0, .35, 1) both,
+    bloom-page-reveal 850ms 1105ms linear both;
+}
+@keyframes bloom-page-recede { from { transform: scale(1); } to { transform: scale(.92); } }
+@keyframes bloom-page-arrive { from { transform: scale(.92); } to { transform: scale(1); } }
+@keyframes bloom-page-dissolve { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bloom-page-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bloom-surround-tint { from { background-color: var(--bloom-transition-from, #2465d8); } to { background-color: var(--bloom-transition-to, #2465d8); } }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition, ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}

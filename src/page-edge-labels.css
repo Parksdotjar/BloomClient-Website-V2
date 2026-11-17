@@ -1,0 +1,53 @@
+/* Page names belong to the document, including its existing snapshot/scale.
+   Sticky rails avoid a separate fixed viewport layer or scroll listeners. */
+.page-edge-labels {
+  --edge-frame: 1180px;
+  --edge-band: min(420px, calc((100vw - var(--edge-frame)) / 2 - 56px));
+  --edge-fit: 5.8;
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: min(100%, var(--edge-frame));
+  margin-inline: auto;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.page-edge-labels[data-edge-size="short"] { --edge-fit: 3.5; }
+.page-edge-labels[data-edge-size="long"] { --edge-fit: 8; }
+.page-edge-rail {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: var(--edge-band);
+  height: 100svh;
+  /* Vertical font ink can overflow its line box even behind the fade mask. */
+  overflow: clip;
+}
+.page-edge-rail--left { justify-self: start; transform: translateX(calc(-100% - 40px)); }
+.page-edge-rail--right { justify-self: end; transform: translateX(calc(100% + 40px)); }
+.page-edge-rail > span {
+  display: block;
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+  white-space: nowrap;
+  font-family: "DM Sans Variable", Arial, sans-serif;
+  font-size: min(280px, calc(var(--edge-band) / 1.35), calc(94svh / var(--edge-fit)));
+  font-weight: 1000;
+  line-height: 1;
+  letter-spacing: -.075em;
+  text-transform: uppercase;
+  color: rgb(238 238 237 / .07);
+  mask-image: linear-gradient(to left, #000 0%, #0008 30%, #0002 64%, transparent 90%);
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #0008 30%, #0002 64%, transparent 90%);
+  /* Broader letterforms fill the margin; the font-size limit includes this. */
+  transform: scaleX(1.35);
+}
+.page-edge-rail--left > span { transform: rotate(180deg) scaleX(1.35); }
+@media (min-width: 1500px) and (min-height: 500px) {
+  .page-edge-labels { display: grid; }
+}
+@media print { .page-edge-labels { display: none; } }
