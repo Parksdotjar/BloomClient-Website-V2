@@ -8,11 +8,85 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const parse = (html) => new JSDOM(html).window.document;
 const pagePaths = ["index.html", "changelog/index.html", "tickets/index.html", "team/index.html", "community/index.html", "signin/index.html", "connect/index.html", "connect/connected/index.html", "dashboard/index.html", "owner/index.html", "privacypolicy/index.html", "tos/index.html", "admin-connect/index.html"];
 
+test("Discord verification waits for consent on a fresh link and completes after consented sign-in", async () => {
+  const [html, source, community] = await Promise.all([
+    read("discord/verify/index.html"), read("src/discord-verification.js"), read("community/index.html"),
+  ]);
+  assert.ok(parse(community).querySelector('a[href="https://delightproductions.org/discord/verify/"]'));
+  for (const returning of [false, true]) {
+    const token = "a".repeat(43);
+    const dom = new JSDOM(html, {
+      runScripts: "outside-only", url: "https://delightproductions.org/discord/verify/" + (returning ? "" : "#" + token),
+    });
+    const { window } = dom;
+    if (returning) window.sessionStorage.setItem("delight.editors.verification", token);
+    const actions = [];
+    window.fetch = async (url) => {
+      const action = url.split("/").at(-1);
+      actions.push(action);
+      return {
+        ok: true, json: async () => action === "status"
+          ? { linked: false, accountName: "Delight User" }
+          : { name: "discord-editor", linked: true, member: true },
+      };
+    };
+    await window.eval(source);
+    assert.equal(window.location.hash, "");
+    assert.deepEqual(actions, returning ? ["status", "inspect", "link"] : ["status", "inspect"]);
+    assert.equal(window.document.querySelector("[data-approval]").hidden, returning);
+    assert.equal(window.document.querySelector("[data-complete]").hidden, !returning);
+    if (returning) {
+      assert.match(window.document.querySelector("[data-complete-copy]").textContent, /Member role is active/);
+      assert.equal(window.document.querySelector("[data-complete] a").getAttribute("href"), "/dashboard/#connections");
+    } else {
+      assert.equal(window.document.querySelector("[data-account-name]").textContent, "Delight User");
+      assert.match(window.document.querySelector("[data-connection-detail]").textContent, /Discord account discord-editor/);
+    }
+    window.close();
+  }
+});
+
+test("Dashboard Connections shows the Discord divider and row only for a linked account", async () => {
+  const [html, source] = await Promise.all([
+    read("dashboard/index.html"), read("public/editors-discord-connection.js"),
+  ]);
+  for (const host of ["delightproductions.org", "bloomclient.org"]) {
+    const dom = new JSDOM(html, {
+      runScripts: "outside-only", pretendToBeVisual: true, url: "https://" + host + "/dashboard/#connections",
+    });
+    const { window } = dom;
+    const row = window.document.querySelector("[data-editors-connection]");
+    assert.equal(row.hidden, true);
+    let linked = false;
+    window.fetch = async () => ({
+      ok: true, json: async () => ({ linked, name: "discord-editor", member: null }),
+    });
+    const showConnections = async () => {
+      row.closest("[data-dashboard-view]").hidden = false;
+      window.document.dispatchEvent(new window.CustomEvent("bloom:dashboard-view"));
+      await new Promise((resolve) => setImmediate(resolve));
+    };
+    window.eval(source);
+    await showConnections();
+    assert.equal(row.hidden, true);
+    linked = true;
+    await showConnections();
+    assert.equal(row.hidden, false);
+    assert.equal(row.querySelector("[data-editors-connection-name]").textContent, "Discord · discord-editor");
+    assert.equal(row.querySelector("[data-editors-connection-manage]").textContent, host === "bloomclient.org" ? "Open Discord" : "Manage");
+    linked = false;
+    await showConnections();
+    assert.equal(row.hidden, true);
+    assert.equal(row.querySelector("[data-editors-connection-name]").textContent, "");
+    window.close();
+  }
+});
+
 test("the homepage uses authentic Delight assets and factual content without embedded previews", async () => {
-  const html = await read("index.html");
+  const html = await read("projects/bloom-client/index.html");
   const doc = parse(html);
   assert.ok(doc.querySelector('.brand img[src="/delight-logo.png"]'));
-  assert.equal(doc.querySelector("h1").textContent.trim(), "Delight Client");
+  assert.equal(doc.querySelector("h1").textContent.trim(), "Delight Launcher");
   const screenshot = doc.querySelector('.hero img[src="/client-home.png"]');
   assert.ok(screenshot);
   assert.ok(screenshot.getAttribute("alt").includes("Launcher Home"));
@@ -33,7 +107,7 @@ test("the homepage uses authentic Delight assets and factual content without emb
 
 test("the portfolio match uses local DM Sans and keeps presentation textures static", async () => {
   const [html, baseCss, portfolioCss, ...surfaceCss] = await Promise.all([
-    read("index.html"), read("src/style.css"), read("src/portfolio.css"),
+    read("projects/bloom-client/index.html"), read("src/style.css"), read("src/portfolio.css"),
     read("src/portfolio-support.css"), read("src/portfolio-workspace.css"), read("src/portfolio-pages.css"),
     read("src/header-rail.css"),
   ]);
@@ -262,15 +336,15 @@ test("all website surfaces load the shared local UI layer before feature scripts
 
 test("native Social connection always requires explicit account approval", async () => {
   const [html, connected, script] = await Promise.all([read("connect/index.html"), read("connect/connected/index.html"), read("src/connect.js")]);
-  assert.match(html, /Connect Delight Client/);
+  assert.match(html, /Connect Delight Launcher/);
   assert.match(html, /data-connect-accounts/);
   assert.match(html, /data-connect-approve/);
   assert.match(script, /listDeviceSessions|getSavedAccounts/);
   assert.match(script, /multiSession\.setActive/);
   assert.match(script, /v1\/social\/native\/approve/);
   assert.match(script, /location\.replace\("\/connect\/connected\/"\)/);
-  assert.match(connected, /Connected to Delight Client/);
-  assert.match(connected, /return to Delight Client now/);
+  assert.match(connected, /Connected to Delight Launcher/);
+  assert.match(connected, /return to Delight Launcher now/);
   assert.match(script, /location\.replace\(result\.callbackUrl\)/);
   assert.match(script, /native\/cancel/);
 });
@@ -308,7 +382,7 @@ test("tickets are account-backed with a progressive real submission flow", async
 });
 
 test("primary navigation uses Tickets instead of Support", async () => {
-  const pages = await Promise.all(["index.html", "changelog/index.html", "dashboard/index.html", "owner/index.html", "team/index.html", "community/index.html"].map(read));
+  const pages = await Promise.all(["projects/bloom-client/index.html", "changelog/index.html", "dashboard/index.html", "owner/index.html", "team/index.html", "community/index.html"].map(read));
   for (const page of pages) {
     assert.match(page, /href="\/tickets\/"/);
     assert.doesNotMatch(page, />Support<\/a>/);
@@ -354,7 +428,7 @@ test("ticket conversations preserve labeled reply controls and message state hoo
 
 test("privacy and terms are complete standalone legal pages", async () => {
   const [home, signin, privacy, terms] = await Promise.all([
-    read("index.html"),
+    read("projects/bloom-client/index.html"),
     read("signin/index.html"),
     read("privacypolicy/index.html"),
     read("tos/index.html"),

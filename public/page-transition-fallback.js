@@ -6,12 +6,13 @@
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const native = typeof CSSViewTransitionRule !== 'undefined' && 'onpageswap' in window;
   const compatible = !!Element.prototype.animate && !!HTMLElement.prototype.showPopover;
-  const routes = new Set(['/', '/changelog/', '/tickets/', '/team/', '/community/', '/dashboard/', '/owner/', '/signin/', '/privacypolicy/', '/tos/', '/connect/', '/connect/connected/', '/admin-connect/', '/admin/']);
+  const routes = new Set(['/', '/changelog/', '/tickets/', '/team/', '/community/', '/dashboard/', '/owner/', '/signin/', '/privacypolicy/', '/tos/', '/connect/', '/connect/connected/', '/admin-connect/', '/admin/', '/downloads/', '/link-player/', '/discord/verify/']);
+  const replayPage = path => path === '/replay/studio/' || path === '/replay/home/' || /^\/replay\/@[a-z0-9][a-z0-9_-]{1,30}[a-z0-9]\/?$/i.test(path);
   const ease = 'cubic-bezier(.65, 0, .35, 1)';
-  const artKey = 'bloom-navigation-art-v1';
+  const recessedRadius = '28px';
   const root = document.documentElement;
   // Stable page identities, available before stylesheets or application hydration.
-  // The dark tone owns the surround; the lighter ink owns decorative line work.
+  // Some release and status surfaces read these existing page identity properties.
   const palette = {
     '/': ['#2465d8', '128 190 225'],
     '/changelog/': ['#28765e', '128 195 162'],
@@ -28,94 +29,20 @@
     '/admin-connect/': ['#66588e', '171 157 201'],
     '/admin/': ['#5260a0', '153 164 219'],
   };
+  for (const section of ['', 'changelog/', 'team/', 'community/', 'tickets/']) {
+    const path = '/projects/bloom-client/' + section;
+    routes.add(path);
+    palette[path] = palette['/' + section];
+  }
+  for (const section of ['', 'workflow/', 'motion/', 'color/', 'downloads/']) {
+    const path = '/projects/delight-studio/' + section;
+    routes.add(path);
+    palette[path] = ['#695a9a', '185 175 210'];
+  }
   const pagePath = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
   const [pageAccent, pageInk] = palette[pagePath] || palette['/'];
   root.style.setProperty('--page-accent', pageAccent);
   root.style.setProperty('--page-art-accent', pageInk);
-  const validAccent = value => typeof value === 'string' && /^#[\da-f]{6}$/i.test(value) ? value : '#2465d8';
-  const nativeTint = from => {
-    root.style.setProperty('--bloom-transition-from', validAccent(from));
-    root.style.setProperty('--bloom-transition-to', pageAccent);
-  };
-  let lastSeed = 0;
-  const nextSeed = () => {
-    const seed = Math.floor(Math.random() * 0xffffffff) >>> 0;
-    return lastSeed = seed === lastSeed ? (seed + 1) >>> 0 : seed;
-  };
-  function backdrop(seed, width = innerWidth, height = innerHeight, contentWidth = width) {
-    let state = seed >>> 0;
-    const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
-    const notes = ['Make something you want to use.', 'Leave room for discovery.', 'Keep the good parts.', 'A little space to explore.', 'Still more to make.', 'Take the long way home.'];
-    const pick = () => notes.splice(Math.floor(random() * notes.length), 1)[0];
-    const size = width < 600 ? 10 : 12;
-    const pageWidth = contentWidth || width;
-    const bandX = pageWidth * .04, bandY = height * .04;
-    const placements = [];
-    const label = (edge, text) => {
-      const horizontal = edge < 2;
-      const length = text.length * size * .65;
-      const extent = horizontal ? pageWidth : height;
-      const safe = Math.min(extent / 2, length / 2 + 28);
-      const along = safe + random() * Math.max(0, extent - safe * 2);
-      const across = (horizontal ? bandY : bandX) * (.4 + random() * .2);
-      placements.push({ edge, along, length, extent });
-      if (edge === 0) return `<text x="${along}" y="${across + size * .34}">${text}</text>`;
-      if (edge === 1) return `<text x="${along}" y="${height - across + size * .34}">${text}</text>`;
-      return `<text transform="translate(${edge === 2 ? across + size * .34 : pageWidth - across - size * .34} ${along}) rotate(${edge === 2 ? -90 : 90})">${text}</text>`;
-    };
-    const labels = [0, 1, 2, 3].map(edge => label(edge, pick())).join('');
-    const clearPosition = edge => {
-      const { along, length, extent } = placements[edge];
-      const gaps = [[16, along - length / 2 - 20], [along + length / 2 + 20, extent - 16]].sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
-      return (gaps[0][0] + gaps[0][1]) / 2;
-    };
-    const markX = clearPosition(0), markY = bandY / 2;
-    const artwork = `<g fill="white" font-family="Consolas,monospace" font-size="${size}" letter-spacing=".5" text-anchor="middle">${labels}</g><g fill="none" stroke="white" stroke-width="1.2" opacity=".8"><path d="M${bandX / 2 - 3} ${clearPosition(2) + 5}v-10h6M${pageWidth - bandX / 2 + 3} ${clearPosition(3) - 5}v10h-6"/><path d="M${markX - 5} ${markY}h10m-4-4 4 4-4 4"/></g>`;
-    // Rectangular fragments reveal once, then retain the complete artwork.
-    // The incoming compatibility document uses the static version, never a replay.
-    const cells = [];
-    const tile = (x, y, w, h) => {
-      const start = (0.28 + random() * .29).toFixed(3);
-      cells.push(`<rect x="${x}" y="${y}" width="${w + 1}" height="${h + 1}" fill="white" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="${start}s" dur=".19s" fill="freeze" calcMode="spline" keySplines=".2 .7 .3 1" keyTimes="0;1"/></rect>`);
-    };
-    const columns = width < 600 ? 12 : 28, rows = 22;
-    for (let i = 0; i < columns; i++) {
-      tile(i * width / columns, 0, width / columns, bandY);
-      tile(i * width / columns, height - bandY, width / columns, bandY);
-    }
-    for (let i = 0; i < rows; i++) {
-      tile(0, i * height / rows, bandX, height / rows);
-      tile(pageWidth - bandX, i * height / rows, width - pageWidth + bandX, height / rows);
-    }
-    const svg = content => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${content}</svg>`;
-    const url = content => `url("data:image/svg+xml,${encodeURIComponent(svg(content))}")`;
-    const reveal = `<defs><mask id="patches" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">${cells.join('')}</mask></defs><g mask="url(#patches)">${artwork}</g>`;
-    root.style.setProperty('--bloom-transition-art', url(artwork));
-    root.style.setProperty('--bloom-transition-art-reveal', url(reveal));
-    root.style.setProperty('--bloom-transition-art-size', `${width}px ${height}px`);
-    return { still: svg(artwork), reveal: svg(reveal) };
-  }
-  const clearBackdrop = () => { for (const name of ['art', 'art-reveal', 'art-size', 'from', 'to']) root.style.removeProperty(`--bloom-transition-${name}`); };
-  // Native snapshots and the compatibility path share one stable composition
-  // per navigation. It changes between visits, never during the hold/crossfade.
-  if (native) {
-    addEventListener('pageswap', event => {
-      if (!event.viewTransition || preference.matches) return;
-      const art = { seed: nextSeed(), accent: pageAccent, at: Date.now(), width: innerWidth, height: innerHeight, contentWidth: root.getBoundingClientRect().width };
-      backdrop(art.seed, art.width, art.height, art.contentWidth);
-      nativeTint(art.accent);
-      try { sessionStorage.setItem(artKey, JSON.stringify(art)); } catch {}
-    });
-    addEventListener('pagereveal', event => {
-      if (!event.viewTransition || preference.matches) return;
-      let art;
-      try { art = JSON.parse(sessionStorage.getItem(artKey) || 'null'); sessionStorage.removeItem(artKey); } catch {}
-      if (!art || Date.now() - art.at > 60000) art = { seed: nextSeed(), width: innerWidth, height: innerHeight };
-      backdrop(art.seed, art.width, art.height, art.contentWidth);
-      nativeTint(art.accent);
-      event.viewTransition.finished.finally(clearBackdrop).catch(() => {});
-    });
-  }
   let current;
   const read = () => { try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch { return null; } };
   const discard = id => { try { if (!id || read()?.id === id) sessionStorage.removeItem(key); } catch {} };
@@ -140,7 +67,7 @@
       for (const [name, value] of Object.entries(run.saved.styles)) document.documentElement.style[name] = value;
       run.saved.body.inert = run.saved.inert;
     }
-    if (current === run) { delete document.documentElement.dataset.bloomNavigation; clearBackdrop(); current = null; }
+    if (current === run) { delete document.documentElement.dataset.bloomNavigation; current = null; }
     discard(run.id);
     document.dispatchEvent(new Event('bloom:navigation-settled'));
   }
@@ -180,43 +107,31 @@
     return run.stage = surface;
   }
   function surround(run, packet, scale) {
-    const width = packet.width || innerWidth, height = packet.height || innerHeight;
-    const contentWidth = packet.contentWidth || width;
-    run.cutout = scale => {
-      const x = contentWidth * (1 - scale) / 2, y = height * (1 - scale) / 2;
-      return `polygon(evenodd, 0px 0px, ${width}px 0px, ${width}px ${height}px, 0px ${height}px, 0px 0px, ${x}px ${y}px, ${contentWidth - x}px ${y}px, ${contentWidth - x}px ${height - y}px, ${x}px ${height - y}px, ${x}px ${y}px)`;
-    };
-    // Draw the surround inside the same top-layer stage as the old picture,
-    // above it in a fixed stacking order, with a transparent page window.
+    const height = packet.height || innerHeight;
+    const width = packet.contentWidth || packet.width || innerWidth;
+    // A transparent viewport with an opaque outer shadow masks everything outside
+    // the page in a single paint. Its rounded opening follows the live page scale.
     const surface = document.createElement('div');
     surface.setAttribute('data-transition-backdrop', '');
     surface.setAttribute('aria-hidden', 'true');
     surface.inert = true;
-    run.fromAccent = validAccent(packet.accent);
-    Object.assign(surface.style, { position: 'absolute', inset: '0', width: `${width}px`, height: `${height}px`, maxWidth: 'none', maxHeight: 'none', margin: '0', padding: '0', border: '0', zIndex: '2', pointerEvents: 'none', background: run.fromAccent, clipPath: run.cutout(scale), willChange: 'clip-path' });
-    // Paint vectors in the scene itself: background SVG images are separately
-    // decoded and can briefly disappear when the destination document takes over.
-    // A shadow root also prevents late-loading page/icon CSS from restyling them.
-    const art = document.createElement('div');
-    art.setAttribute('data-transition-art', '');
-    art.setAttribute('aria-hidden', 'true');
-    Object.assign(art.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
-    art.attachShadow({ mode: 'open' }).innerHTML = scale === 1 ? run.art.reveal : run.art.still;
-    surface.append(art);
-    const shadow = document.createElement('div');
-    shadow.setAttribute('data-transition-shadow', '');
-    Object.assign(shadow.style, { position: 'absolute', inset: '0 auto auto 0', width: `${contentWidth}px`, height: `${height}px`, transform: `scale(${scale})`, transformOrigin: '50% 50%', boxShadow: '0 12px 32px #0005, 0 2px 8px #0003', opacity: scale === 1 ? '0' : '1', pointerEvents: 'none', willChange: 'transform, opacity' });
-    surface.append(shadow); run.shadow = shadow;
+    Object.assign(surface.style, {
+      position: 'absolute', inset: '0 auto auto 0', width: `${width}px`, height: `${height}px`,
+      zIndex: '2', pointerEvents: 'none', background: 'transparent', transformOrigin: 'center',
+      boxShadow: '0 0 0 100vmax #282828', ...surroundFrame(scale),
+    });
     const host = stage(run, packet);
-    host.append(surface); run.backdrop = surface;
-    // Expose the complete scene atomically, never an empty picture or surround.
+    host.append(surface);
+    run.backdrop = surface;
     host.showPopover();
+  }
+  function surroundFrame(scale) {
+    return { transform: `scale(${scale})`, borderRadius: scale === 1 ? '0px' : recessedRadius };
   }
   function scaleScene(run, from, to) {
     return Promise.all([
       motion(run, root, [{ transform: `scale(${from})` }, { transform: `scale(${to})` }], 850, ease),
-      motion(run, run.backdrop, [{ clipPath: run.cutout(from) }, { clipPath: run.cutout(to) }], 850, ease),
-      motion(run, run.shadow, [{ transform: `scale(${from})`, opacity: from === 1 ? 0 : 1 }, { transform: `scale(${to})`, opacity: to === 1 ? 0 : 1 }], 850, ease),
+      motion(run, run.backdrop, [surroundFrame(from), surroundFrame(to)], 850, ease),
     ]);
   }
   function prepare(run) {
@@ -241,18 +156,22 @@
     root.append(canvas);
     run.canvas = canvas;
   }
-  function snapshot() {
+  function snapshot(destination) {
     const copy = document.documentElement.cloneNode(true);
+    const linkedStylesOnly = replayPage(destination.pathname);
     delete copy.dataset.bloomNavigation;
-    copy.style.removeProperty('--bloom-transition-art');
-    copy.style.removeProperty('--bloom-transition-art-reveal');
-    copy.style.removeProperty('--bloom-transition-art-size');
     // Freeze already-loaded styles into the picture. A fresh iframe must never
     // show unstyled markup while its stylesheet requests resolve again.
     const sheets = [...document.querySelectorAll('link[rel="stylesheet"], style')];
     copy.querySelectorAll('link[rel="stylesheet"], style').forEach((node, index) => {
       const sheet = sheets[index]?.sheet;
       if (!sheet || sheet.disabled) { node.remove(); return; }
+      // Replay's picture inherits its CSP. Keep external CSS as an allowed resource.
+      if (linkedStylesOnly) {
+        if (node.localName === 'link') node.setAttribute('blocking', 'render');
+        else node.remove();
+        return;
+      }
       try {
         const base = sheet.href || document.baseURI;
         const css = [...sheet.cssRules].map(rule => rule.cssText).join('\n').replace(/url\(\s*(['"]?)(.*?)\1\s*\)/g, (_, quote, value) => `url("${new URL(value, base).href}")`);
@@ -263,6 +182,10 @@
       } catch { /* Cross-origin styles retain their normal URL. */ }
     });
     copy.querySelectorAll('script, iframe, object, embed, base, meta[http-equiv], link:not([rel="stylesheet"]), [data-transition-stage], [data-transition-layer], [data-transition-canvas], [data-transition-backdrop]').forEach(node => node.remove());
+    if (linkedStylesOnly) {
+      copy.removeAttribute('style');
+      copy.querySelectorAll('[style]').forEach(node => node.removeAttribute('style'));
+    }
     copy.querySelectorAll('input, textarea').forEach(node => { node.removeAttribute('value'); node.textContent = ''; });
     for (const node of copy.querySelectorAll('*')) {
       for (const attribute of [...node.attributes]) {
@@ -324,9 +247,18 @@
     });
     return Promise.all([doc.fonts?.ready, ...images.map(image => image.decode?.().catch(() => {}))]);
   }
+  async function readyPicture(doc) {
+    if (waitingForPictureStyles(doc) && doc.readyState !== 'complete') {
+      await new Promise(resolve => doc.defaultView.addEventListener('load', resolve, { once: true }));
+    }
+    return readyToPaint(doc);
+  }
+  function waitingForPictureStyles(doc) {
+    return [...doc.querySelectorAll('link[rel="stylesheet"][blocking="render"]')].some(link => !link.sheet);
+  }
   const painted = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   function eligible(url) {
-    return url.origin === location.origin && routes.has(url.pathname) && (url.pathname !== location.pathname || url.search !== location.search);
+    return url.origin === location.origin && (routes.has(url.pathname) || replayPage(url.pathname)) && (url.pathname !== location.pathname || url.search !== location.search);
   }
   async function navigate(href) {
     const destination = new URL(href, location.href);
@@ -338,11 +270,10 @@
       menus.forEach(button => button.click());
       if (menus.length) await delay(run, 220);
       guard(run);
-      const packet = { id: run.id, seed: nextSeed(), accent: pageAccent, to: destination.href, at: Date.now(), html: snapshot(), x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, contentWidth: document.documentElement.getBoundingClientRect().width };
+      const packet = { id: run.id, to: destination.href, at: Date.now(), html: snapshot(destination), x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, contentWidth: document.documentElement.getBoundingClientRect().width };
       if (packet.html.length > 1500000) throw new Error('Snapshot too large');
       sessionStorage.setItem(key, JSON.stringify(packet));
       prepare(run);
-      run.art = backdrop(packet.seed, packet.width, packet.height, packet.contentWidth);
       surround(run, packet, 1);
       document.documentElement.dataset.bloomNavigation = 'leaving';
       await scaleScene(run, 1, .92);
@@ -370,7 +301,7 @@
     event.preventDefault();
     void navigate(destination.href);
   });
-  addEventListener('pageshow', event => { if (event.persisted) { finish(current); clearBackdrop(); } });
+  addEventListener('pageshow', event => { if (event.persisted) { finish(current); } });
   document.addEventListener('visibilitychange', () => {
     for (const animation of current?.animations || []) document.hidden ? animation.pause() : animation.play();
   });
@@ -391,7 +322,6 @@
   try { sessionStorage.removeItem('bloom-navigation-frame-v1'); } catch {}
   if (!packet || native || !compatible || preference.matches || packet.to !== location.href || Date.now() - packet.at > 60000 || typeof packet.html !== 'string') return;
   const run = begin(null, packet.id);
-  run.art = backdrop(packet.seed ?? nextSeed(), packet.width, packet.height, packet.contentWidth);
   document.documentElement.dataset.bloomNavigation = 'arriving';
   let ready;
   try {
@@ -402,7 +332,7 @@
     // Start readiness checks only after the stage is displayed and the picture
     // has a real viewport. Hidden frames can report fonts ready before layout.
     void pictureDocument.body?.offsetHeight;
-    ready = readyToPaint(pictureDocument).then(() => {
+    ready = readyPicture(pictureDocument).then(() => {
       if (!run.closed) run.frame?.contentWindow.scrollTo(packet.x, packet.y);
     });
   } catch { finish(run); return; }
@@ -414,6 +344,7 @@
       // Only resource preparation is bounded; active animation never has a watchdog.
       await Promise.race([Promise.all([ready, readyToPaint(document)]), delay(run, 2500)]);
       guard(run);
+      if (waitingForPictureStyles(run.frame.contentDocument)) return;
       // Reveal and paint the live destination UNDER the still-opaque picture.
       // Doing this at fade start asks Firefox to rasterize the new document and
       // recomposite the iframe in the same frame, causing a visible handoff flash.
@@ -423,11 +354,7 @@
       document.documentElement.dataset.bloomNavigation = 'crossfading';
       // Fade the pre-promoted outer surface, never the embedded document itself.
       // Its scale, clipping and opaque paint stay fixed throughout the crossfade.
-      const fades = [motion(run, run.layer, [{ opacity: 1 }, { opacity: 0 }], 850)];
-      // Tint the existing opaque surround during the SAME crossfade. Never
-      // replace its surface, artwork, mask or opacity at the document handoff.
-      if (run.fromAccent !== pageAccent) fades.push(motion(run, run.backdrop, [{ backgroundColor: run.fromAccent }, { backgroundColor: pageAccent }], 850));
-      await Promise.all(fades);
+      await motion(run, run.layer, [{ opacity: 1 }, { opacity: 0 }], 850);
       run.frame.remove(); run.frame = null;
       run.layer.remove(); run.layer = null;
       document.documentElement.dataset.bloomNavigation = 'entering';

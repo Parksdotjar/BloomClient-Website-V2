@@ -34,10 +34,10 @@ h2 { font-weight: 550; letter-spacing: -.025em; }
 .hero .source-action svg { width: 16px; height: 16px; }
 .hero .source-action:hover { color: #fff; text-decoration: none; }
 .hero .primary-action, .cut-action { --button-edge: #f0f0ed; --button-face: #e1e1de; --button-divider: #aaa; --button-pattern: #00000008; position: relative; isolation: isolate; display: inline-flex; align-items: stretch; gap: 0; min-height: 46px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #202020; font: 650 13px/1.5 var(--font); cursor: pointer; }
-.cut-action::before, .cut-action::after { content: ""; position: absolute; pointer-events: none; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 5px); }
+.cut-action::before, .cut-action::after { content: ""; position: absolute; pointer-events: none; border-radius: var(--radius); }
 .cut-action::before { inset: 0; background: var(--button-edge); z-index: -2; }.cut-action::after { inset: 1px; background: var(--button-face); z-index: -1; }
 .button-label { display: flex; align-items: center; padding: 12px 18px; }
-.button-icon { position: relative; display: grid; place-items: center; width: 43px; margin: 1px 1px 1px 0; border-left: 1px dotted var(--button-divider); background: repeating-linear-gradient(135deg, transparent 0 5px, var(--button-pattern) 5px 6px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+.button-icon { position: relative; display: grid; place-items: center; width: 43px; margin: 1px 1px 1px 0; border-left: 1px dotted var(--button-divider); background: repeating-linear-gradient(135deg, transparent 0 5px, var(--button-pattern) 5px 6px); border-radius: var(--radius); }
 .button-icon svg { width: 16px; height: 16px; }
 .hero .primary-action:hover, .cut-action:hover { --button-face: #fff; --button-edge: #fff; background: transparent; color: #111; }
 .client-frame { position: relative; margin: 0; border: 0; border-block: 1px solid var(--line); border-radius: 0; padding: 48px; background: var(--page); }
@@ -96,15 +96,15 @@ body > footer div { gap: 20px; }
 .settings-row:last-child, .connection-row:last-child, .device-account-row:last-child, .account-summary-row:last-child, .dashboard-route-row:last-child { border-bottom: 0; }
 .ticket-message { background: #141414; border-color: #2d2d2d; border-radius: 4px; }.ticket-message.is-self { background: #141414; }
 .dashboard-section button, .ticket-compose button, .ticket-reply button, .ticket-step select, .setting-control input, .ticket-detail-fields input, .ticket-detail-fields textarea, .ticket-reply textarea, .owner-thread-actions select, .owner-queue select { border-radius: 2px; }
-.primary-action, .changelog-download, .tickets-auth-state a, .ticket-detail-fields > button, .ticket-form-footer button, .ticket-reply button[type=submit], .provider-button, .connect-actions > button, .dashboard-section button[type=submit] { border-radius: 0; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 5px); background: #e1e1de; color: #202020; border-color: #e1e1de; }
+.primary-action, .changelog-download, .tickets-auth-state a, .ticket-detail-fields > button, .ticket-form-footer button, .ticket-reply button[type=submit], .provider-button, .connect-actions > button, .dashboard-section button[type=submit] { border-radius: 0; border-radius: var(--radius); background: #e1e1de; color: #202020; border-color: #e1e1de; }
 .primary-action:hover, .changelog-download:hover, .tickets-auth-state a:hover, .ticket-detail-fields > button:hover { background: #fff; color: #111; }
-.ticket-empty-state > button, .tickets-sent a, .public-ticket-empty button, .tickets-home-heading > button { color: #202020; border-color: #e1e1de; border-radius: 0; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 5px); }
+.ticket-empty-state > button, .tickets-sent a, .public-ticket-empty button, .tickets-home-heading > button { color: #202020; border-color: #e1e1de; border-radius: 0; border-radius: var(--radius); }
 .owner-count { background: #252525; color: #eee; }
 .community-discord .community-route-action { background: #e1e1de; color: #202020; border-color: #e1e1de; }
 .connect-panel, .auth-panel { border-radius: 3px; }.auth-provider, .connect-confirm { border-radius: 2px; }
 .auth-body { background: var(--page); }.auth-home { position: absolute; left: 30px; font-size: 12px; }
 .connect-panel h1 { font-size: clamp(34px, 5vw, 46px); }
-.signin-providers button { border-radius: 0; background: #151515; border-color: #484848; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 5px); }
+.signin-providers button { border-radius: 0; background: #151515; border-color: #484848; border-radius: var(--radius); }
 .connect-actions > .connect-cancel { background: #151515; color: #eee; border-color: #484848; }
 ::selection { background: #d4d4d4; color: #101010; }:focus-visible { outline: 2px solid #d5d5d5; outline-offset: 5px; }
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }

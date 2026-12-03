@@ -4,24 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c0c0c" />
-    <meta name="description" content="Delight Client owner support dashboard." />
+    <meta name="description" content="Manage support tickets and Replay access." />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" />
     <link rel="icon" href="/delight-logo.png" type="image/png" />
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/ui.js"></script>
     <script type="module" src="/src/account-header.js"></script>
+    <link rel="stylesheet" href="/src/owner-access.css" />
     <script type="module" src="/src/owner.js"></script>
-    <title>Owner Dashboard — Delight Client</title>
+    <title>Owner Dashboard — Delight Productions</title>
   </head>
   <body class="dashboard-body owner-body">
     <div class="page-edge-labels" data-edge-size="long" aria-hidden="true" inert>
-      <div class="page-edge-rail page-edge-rail--left"><span>Support queue</span></div>
-      <div class="page-edge-rail page-edge-rail--right"><span>Support queue</span></div>
+      <div class="page-edge-rail page-edge-rail--left"><span>Owner</span></div>
+      <div class="page-edge-rail page-edge-rail--right"><span>Owner</span></div>
     </div>
     <a class="skip-link" href="#owner-main">Skip to owner dashboard</a>
     <header class="site-header"><div class="header-inner">
-      <a class="brand" href="/" aria-label="Delight Client home"><img src="/delight-logo.png" alt="" width="44" height="44" /><span>Home</span></a><span class="header-location">Owner</span>
+      <a class="brand" href="/" aria-label="Delight Launcher home"><img src="/delight-logo.png" alt="" width="44" height="44" /><span>Home</span></a><span class="header-location">Owner</span>
       <div class="header-auth" data-account-control><a class="header-signin" href="/signin/">Sign in</a></div>
         <nav aria-label="Primary navigation"><a href="/" aria-label="Home"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Home</span><span>Home</span></span></span></a><a href="/changelog/" aria-label="Changelog"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Changelog</span><span>Changelog</span></span></span></a><a href="/tickets/" aria-label="Tickets"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Tickets</span><span>Tickets</span></span></span></a><a href="/team/" aria-label="Team"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Team</span><span>Team</span></span></span></a><a href="/community/" aria-label="Community"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Community</span><span>Community</span></span></span></a></nav>
 
@@ -32,6 +33,7 @@
         <nav aria-label="Owner dashboard">
           <button type="button" data-owner-view="overview" class="active"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</button>
           <button type="button" data-owner-view="tickets"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 9h8m-8 4h5"/></svg>Tickets<span class="owner-count" data-open-count hidden></span></button>
+          <button type="button" data-owner-view="replay-access" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2.3-7 6-7s6 3 6 7m1-14a3 3 0 0 1 0 6m1 3c2.3.5 4 2.5 4 5"/></svg>Replay uploads</button>
         </nav>
         <div class="dashboard-sidebar-footer"><div class="dashboard-sidebar-actions"><a href="/dashboard/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Account dashboard</a></div></div>
       </aside>
@@ -45,6 +47,26 @@
             <section class="dashboard-section owner-queue"><header><div><h2>Support queue</h2><p data-owner-queue-summary>All conversations</p></div><select aria-label="Filter tickets" data-owner-filter><option value="">All tickets</option><option value="waiting_on_support">Needs a reply</option><option value="waiting_on_user">Waiting on user</option><option value="closed">Closed</option></select></header><div class="ticket-list" data-owner-ticket-list><p class="ticket-empty">Loading queue…</p></div></section>
             <section class="dashboard-section owner-thread-panel" data-owner-thread><div class="owner-thread-empty"><span>✦</span><strong>Select a ticket</strong><p>Open a conversation from the queue to review it and reply.</p></div></section>
           </div>
+        </section>
+        <section data-owner-panel="replay-access" hidden>
+          <header class="dashboard-heading"><h1 tabindex="-1">Replay uploads</h1></header>
+          <section class="dashboard-section" data-replay-verify hidden>
+            <header><div><h2>Confirm your Google sign-in</h2><p>Use your Parks Google account to manage creator invitations.</p></div></header>
+            <button type="button" data-replay-google>Continue with Google</button>
+          </section>
+          <section class="dashboard-section" data-replay-grants hidden aria-labelledby="replay-directory-title">
+            <header><div><h2 id="replay-directory-title">Creator invitations</h2><p>Give a Delight account access to upload and publish editing tutorials during the beta.</p></div></header>
+            <form class="owner-access-search" data-replay-search role="search">
+              <input name="query" type="search" placeholder="Search by name or email" aria-label="Search by name or email" maxlength="160">
+              <button type="submit">Search</button>
+            </form>
+            <p data-replay-count role="status"></p>
+            <div data-replay-directory></div>
+            <div class="owner-access-paging" aria-label="Account pages">
+              <button type="button" data-replay-prev hidden>Previous</button>
+              <button type="button" data-replay-next hidden>Next</button>
+            </div>
+          </section>
         </section>
       </main>
     </div>

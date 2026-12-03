@@ -3,7 +3,7 @@ import { notify } from "./notification-bar.js";
 import { initializeDashboardTickets } from "./dashboard-tickets.js";
 import { clearTicketDrafts } from "./ticket-drafts.js";
 
-const providerNames = { google: "Google", github: "GitHub" };
+const providerNames = { google: "Google", github: "GitHub", microsoft: "Microsoft" };
 const views = [...document.querySelectorAll("[data-dashboard-view]")];
 const viewTriggers = [...document.querySelectorAll("[data-view-target]")];
 const sidebarTabs = [...document.querySelectorAll(".dashboard-sidebar nav [data-view-target]")];
@@ -41,17 +41,35 @@ const renderIdentity = () => {
 };
 
 const updateProviderSummary = () => {
-  const connected = ["google", "github"].filter((provider) => account.accounts.some((item) => item.providerId === provider));
-  const summary = connected.length === 2 ? "Google and GitHub connected" : connected.length === 1 ? `${providerNames[connected[0]]} connected` : "No providers connected";
+  const connected = Object.keys(providerNames).filter((provider) => account.accounts.some((item) => item.providerId === provider));
+  const summary = connected.length ? connected.map(p=>providerNames[p]).join(" and ") + " connected" : "No providers connected";
   document.querySelectorAll("[data-provider-summary]").forEach((item) => { item.textContent = summary; });
 };
 
+async function renderPlayers() {
+  const list=document.querySelector("[data-player-list]");
+  const status=document.querySelector("[data-player-status]");
+  try {
+    const res=await fetch("/v1/social/player-links",{cache:"no-store"});
+    if(!res.ok)throw new Error();
+    const {players}=await res.json();
+    list.replaceChildren();
+    for(const player of players){
+      const row=document.createElement("div");
+      const name=document.createElement("span");name.textContent=player.name;
+      const remove=document.createElement("button");remove.textContent="Unlink";remove.type="button";
+      remove.onclick=async()=>{remove.disabled=true;try{const res=await fetch("/v1/social/player-links",{method:"DELETE",headers:{"content-type":"application/json"},body:JSON.stringify({id:player.id})});if(!res.ok)throw new Error();await renderPlayers();}catch{status.textContent="Could not unlink this player.";remove.disabled=false;}};
+      row.className="connection-row";row.append(name,remove);list.append(row);
+    }
+    status.textContent=players.length?"":"No Minecraft players linked.";
+  } catch {status.textContent="Player connections are unavailable.";}
+}
 const renderConnections = async () => {
   const config = await getAuthConfig();
   const list = document.querySelector("[data-connection-list]");
   list.replaceChildren();
   updateProviderSummary();
-  for (const provider of ["google", "github"]) {
+  for (const provider of Object.keys(providerNames)) {
     const linked = account.accounts.find((item) => item.providerId === provider);
     const row = document.createElement("div");
     row.className = "connection-row";
@@ -79,9 +97,17 @@ const renderConnections = async () => {
       action.textContent = "Connect";
       action.disabled = !config.providers.includes(provider);
       if (action.disabled) action.title = `${providerNames[provider]} is not configured on this server.`;
-      action.addEventListener("click", () => {
+      action.addEventListener("click", async () => {
         notify(`Opening ${providerNames[provider]}…`, "info");
-        authClient.linkSocial({ provider, callbackURL: "/dashboard/#connections", errorCallbackURL: "/dashboard/#connections" });
+        action.disabled = true;
+        const returnURL = `/dashboard/?linkProvider=${provider}#connections`;
+        try {
+          const result = await authClient.linkSocial({ provider, callbackURL: returnURL, errorCallbackURL: returnURL });
+          if (result.error) throw new Error();
+        } catch {
+          action.disabled = false;
+          notify(`Could not open ${providerNames[provider]} sign-in. Try again.`, "error");
+        }
       });
     }
     row.append(action);
@@ -136,9 +162,22 @@ async function initialize() {
   if (!account) { location.replace(`/signin/?return=${encodeURIComponent('/dashboard/' + location.hash)}`); return; }
   renderIdentity();
   initializeDashboardTickets({ notify, userId: account.user.id });
+  const params = new URLSearchParams(location.search);
+  const provider = params.get("linkProvider");
+  const returning = Object.hasOwn(providerNames, provider);
+  const error = params.get("error");
+  if (returning || error) history.replaceState(null, "", "/dashboard/#connections");
   setView(location.hash.slice(1));
+  if (error) {
+    const message = error === "account_already_linked_to_different_user" ? "That sign-in is already connected to another Delight account."
+      : error === "access_denied" ? "The connection was cancelled." : "The sign-in provider could not be connected. Please try again.";
+    notify(message, "error");
+  } else if (returning) {
+    const connected = account.accounts.some(item => item.providerId === provider);
+    notify(connected ? `${providerNames[provider]} connected.` : `${providerNames[provider]} was not connected. Please try again.`, connected ? "success" : "error");
+  }
   try {
-    await Promise.all([renderConnections(), renderSavedAccounts()]);
+    await Promise.all([renderConnections(), renderSavedAccounts(), renderPlayers()]);
   } catch {
     notify("Some account details could not be loaded.", "error");
   }

@@ -127,4 +127,13 @@ export function initializeHeaderMenu(doc, { animateElement = animate, navigate =
   };
 }
 
-if (typeof document !== 'undefined') initializeHeaderMenu(document);
+if (typeof document !== 'undefined') {
+  const compact = window.matchMedia('(max-width: 980px)');
+  let dispose;
+  function syncNavigation() {
+    dispose?.();
+    dispose = compact.matches ? initializeHeaderMenu(document) : undefined;
+  }
+  compact.addEventListener('change', syncNavigation);
+  syncNavigation();
+}

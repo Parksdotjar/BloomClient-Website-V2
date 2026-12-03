@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c0c0c" />
+    <meta name="description" content="Link a Minecraft player to your Delight account." />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" />
+    <link rel="icon" href="/delight-logo.png" type="image/png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/ui.js"></script>
+    <script type="module" src="/src/link-player.js"></script>
+    <link rel="stylesheet" href="/src/link-player.css" />
+    <title>Link a Minecraft player · Delight</title>
+  </head>
+  <body class="auth-body">
+    <div class="page-edge-labels" data-edge-size="medium" aria-hidden="true" inert>
+      <div class="page-edge-rail page-edge-rail--left"><span>Connect</span></div>
+      <div class="page-edge-rail page-edge-rail--right"><span>Connect</span></div>
+    </div>
+    <main class="connect-shell">
+      <section class="connect-panel" aria-labelledby="connect-title">
+        <img class="connect-flower" src="/delight-logo.png" alt="" />
+        <h1 id="connect-title">Link your player</h1>
+        <p class="connect-intro">Enter the eight-digit code from your launcher account menu.</p>
+        <form id="link-player-form">
+          <label class="player-slots"><input id="player-code" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Eight-digit player link code" spellcheck="false" required pattern="[0-9]{8}" /><span aria-hidden="true" class="slot-track"></span></label>
+        </form>
+        <div class="connect-actions">
+          <a class="connect-approve" data-return-launcher hidden href="delight://launcher">Back to launcher</a>
+          <button class="connect-approve" form="link-player-form" type="submit" disabled>Link player</button>
+          <a class="connect-approve" data-player-signin hidden href="/signin/?returnTo=%2Flink-player%2F">Sign in to Delight</a>
+
+        </div>
+        <a class="player-connections-link" href="/dashboard/#connections">Connections</a>
+        <p class="connect-status" id="feedback" role="status"></p>
+      </section>
+    </main>
+  </body>
+</html>

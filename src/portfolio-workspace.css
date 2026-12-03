@@ -13,14 +13,14 @@
 .dashboard-sidebar nav button.active,
 .dashboard-sidebar-actions :is(button, a):hover { background: transparent; color: #eeeeed; }
 .dashboard-sidebar nav button.active { font-weight: 650; }
-.dashboard-sidebar nav button.active svg { color: #b3c8d8; }
+.dashboard-sidebar nav button.active svg { color: var(--text); }
 .dashboard-sidebar nav button.active::before { content: ""; position: absolute; top: 50%; left: -29px; width: 5px; height: 5px; margin-top: -3px; border: 1px solid #9ab6cb; border-radius: 50%; background: #0c0c0c; }
 .dashboard-sidebar-footer { margin-top: 40px; }
-.dashboard-sidebar-actions { display: grid; gap: 6px; padding-top: 20px; border-top: 1px dotted #343434; }
+.dashboard-sidebar-actions { display: grid; gap: 6px; padding-top: 20px; border-top: 1px solid var(--line); }
 .owner-rail-label { margin: 0 0 19px; padding: 0; color: #838383; font: 10px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .owner-count { min-width: 0; height: auto; margin-left: auto; padding: 0; border: 0; border-radius: 0; background: transparent; color: #a2a2a2; font: 10px/1.5 var(--mono); }
 .dashboard-main { width: 100%; max-width: none; min-width: 0; margin: 0; padding: 40px 44px 64px; }
-.dashboard-heading { position: relative; margin: 0 0 36px; padding: 0 0 30px; border-bottom: 1px dotted #343434; text-align: left; }
+.dashboard-heading { position: relative; margin: 0 0 36px; padding: 0 0 30px; border-bottom: 1px solid var(--line); text-align: left; }
 .dashboard-heading::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 5px; height: 5px; border: 1px solid #4a4a4a; border-radius: 50%; background: #0c0c0c; }
 .dashboard-heading h1 { margin: 0; font-size: clamp(32px, 3.5vw, 42px); font-weight: 550; line-height: 1.1; letter-spacing: -.045em; }
 .dashboard-section { min-width: 0; margin: 0 0 42px; overflow: visible; border: 0; border-radius: 0; background: transparent; }
@@ -29,13 +29,13 @@
 .dashboard-section > header > div { min-width: 0; }
 .dashboard-section > header h2 { color: #eeeeed; font-size: 23px; font-weight: 550; line-height: 1.25; letter-spacing: -.035em; }
 .dashboard-section > header p { margin-top: 9px; color: #a2a2a2; font: 400 14px/1.8 var(--font); }
-.dashboard-main :is(.account-summary-row, .settings-row, .connection-row, .device-account-row, .dashboard-route-row) { min-height: 94px; gap: 22px; padding: 24px 0; border-bottom: 1px dotted #343434; }
+.dashboard-main :is(.account-summary-row, .settings-row, .connection-row, .device-account-row, .dashboard-route-row) { min-height: 94px; gap: 22px; padding: 24px 0; border-bottom: 1px solid var(--line); }
 .dashboard-main :is(.account-summary-row, .settings-row, .connection-row, .device-account-row, .dashboard-route-row):last-child { border-bottom: 0; }
 .dashboard-main :is(.account-summary-row, .connection-row, .device-account-row) { grid-template-columns: 42px minmax(0, 1fr) auto; }
 .dashboard-avatar-image,
 .account-summary-row .dashboard-avatar-image { width: 42px; height: 42px; border-radius: 4px; background: #1a1a1a; color: #eeeeed; font-size: 13px; }
 .dashboard-main :is(.account-summary-row, .connection-row, .device-account-row) strong { color: #eeeeed; font-size: 15px; font-weight: 550; }
-.dashboard-main :is(.account-summary-row span, .connection-row div span, .device-account-row span, .static-setting > span) { color: #a2a2a2; font: 11px/1.7 var(--mono); overflow-wrap: anywhere; }
+.dashboard-main :is(.account-summary-row span, .connection-row div span, .device-account-row span, .static-setting > span) { color: #a2a2a2; font: 500 13px/1.5 var(--font); overflow-wrap: anywhere; }
 .dashboard-main .dashboard-route-row { grid-template-columns: 22px minmax(0, 1fr) 18px; border-radius: 0; background: transparent; color: #eeeeed; }
 .dashboard-main .dashboard-route-row:hover { background: #111; }
 .dashboard-route-row .route-icon { width: 22px; height: 22px; color: #888; }
@@ -49,7 +49,7 @@
 .settings-row > button { justify-self: end; }
 .setting-control { width: 100%; }
 .setting-control label,
-.dashboard-main .ticket-compose label { color: #a2a2a2; font: 11px/1.7 var(--mono); }
+.dashboard-main .ticket-compose label { color: #a2a2a2; font: 500 13px/1.5 var(--font); }
 .static-setting > span { padding-top: 2px; }
 .connection-row .provider-mark { width: 32px; height: 32px; }
 .device-account-row > button:disabled { opacity: 1; color: #a2a2a2; cursor: default; }
@@ -64,7 +64,7 @@
 }
 .dashboard-main :is(.dashboard-section > header > button, .account-summary-row > button, .settings-row > button, .setting-control button, .connection-row > button, .device-account-row > button, .ticket-empty-state > button, .ticket-form-footer button, .ticket-reply button)::before,
 .dashboard-main :is(.dashboard-section > header > button, .account-summary-row > button, .settings-row > button, .setting-control button, .connection-row > button, .device-account-row > button, .ticket-empty-state > button, .ticket-form-footer button, .ticket-reply button)::after {
-  content: ""; position: absolute; pointer-events: none; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 5px);
+  content: ""; position: absolute; pointer-events: none; border-radius: var(--radius);
 }
 .dashboard-main :is(.dashboard-section > header > button, .account-summary-row > button, .settings-row > button, .setting-control button, .connection-row > button, .device-account-row > button, .ticket-empty-state > button, .ticket-form-footer button, .ticket-reply button)::before { inset: 0; z-index: -2; background: var(--workspace-button-edge); }
 .dashboard-main :is(.dashboard-section > header > button, .account-summary-row > button, .settings-row > button, .setting-control button, .connection-row > button, .device-account-row > button, .ticket-empty-state > button, .ticket-form-footer button, .ticket-reply button)::after { inset: 1px; z-index: -1; background: var(--workspace-button-face); }
@@ -79,18 +79,18 @@
 .dashboard-sidebar :is(button, a):focus-visible { outline: 2px solid #d5d5d5; outline-offset: 5px; }
 .dashboard-main :is(.setting-control input, .ticket-compose input, .ticket-compose select, .ticket-compose textarea, .ticket-reply textarea, .owner-queue > header select, .owner-thread-panel > header select) { min-width: 0; max-width: 100%; border: 1px solid #484848; border-radius: 0; background-color: #101010; color: #eeeeed; font: 400 14px/1.6 var(--font); }
 .dashboard-main :is(.setting-control input, .ticket-compose input, .ticket-compose select, .owner-queue > header select, .owner-thread-panel > header select) { min-height: 44px; }
-.dashboard-main :is(.setting-control input, .ticket-compose input, .ticket-compose select, .ticket-compose textarea, .ticket-reply textarea, .owner-queue > header select, .owner-thread-panel > header select):focus { border-color: #b3c8d8; }
+.dashboard-main :is(.setting-control input, .ticket-compose input, .ticket-compose select, .ticket-compose textarea, .ticket-reply textarea, .owner-queue > header select, .owner-thread-panel > header select):focus { border-color: var(--text); }
 .connection-help { margin-top: 10px; }
 .connection-help-popover { width: min(360px, calc(100vw - 80px)); border: 1px solid #484848; border-radius: 0; background: #151515; }
 .connection-help-popover p { color: #a2a2a2; font: 400 13px/1.8 var(--font); }
 
 /* Support records use quiet metadata, open rows and neutral message surfaces. */
-.dashboard-main .ticket-row { min-height: 86px; padding: 22px 0; border: 0; border-bottom: 1px dotted #343434; border-radius: 0; background: transparent; color: #eeeeed; }
+.dashboard-main .ticket-row { min-height: 86px; padding: 22px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: #eeeeed; }
 .dashboard-main .ticket-row:last-child { border-bottom: 0; }
 .dashboard-main .ticket-row:hover { background: #111; }
 .ticket-row strong { font: 550 15px/1.5 var(--font); }
-.ticket-row small { color: #999; font: 10px/1.8 var(--mono); }
-.dashboard-main .ticket-status { gap: 7px; color: #999; font: 10px/1.6 var(--mono); }
+.ticket-row small { color: #999; font: 500 12px/1.5 var(--font); }
+.dashboard-main .ticket-status { gap: 7px; color: #999; font: 500 12px/1.5 var(--font); }
 .dashboard-main .ticket-status::before { width: 5px; height: 5px; border: 1px solid currentColor; background: transparent; }
 .dashboard-main .ticket-status[data-status="waiting_on_support"] { color: #a7bfd2; }
 .dashboard-main .ticket-status[data-status="waiting_on_user"] { color: #c6af89; }
@@ -108,15 +108,15 @@
 .dashboard-main .ticket-thread > header h2,
 .dashboard-main .owner-thread-panel > header h2 { white-space: normal; overflow-wrap: anywhere; font-size: 24px; }
 .dashboard-main .ticket-thread > header p,
-.dashboard-main .owner-thread-panel > header p { color: #999; font: 10px/1.8 var(--mono); }
+.dashboard-main .owner-thread-panel > header p { color: #999; font: 500 12px/1.5 var(--font); }
 .dashboard-main .ticket-messages { min-height: 280px; max-height: 560px; gap: 24px; padding: 28px 0; }
 .dashboard-main .ticket-message { width: fit-content; min-width: 0; max-width: min(82%, 620px); gap: 8px; border: 0; border-radius: 0; background: transparent; }
 .dashboard-main .ticket-message > div { justify-content: flex-start; flex-wrap: wrap; gap: 5px 14px; padding: 0; }
 .dashboard-main .ticket-message strong { color: #bdbdbd; font: 500 11px/1.5 var(--font); }
-.dashboard-main .ticket-message time { color: #777; font: 10px/1.5 var(--mono); }
+.dashboard-main .ticket-message time { color: var(--muted); font: 500 12px/1.5 var(--font); }
 .dashboard-main .ticket-message p,
-.dashboard-main .ticket-message[data-author] p { margin: 0; padding: 14px 16px; border: 1px solid #303030; border-radius: 0; background: #111; color: #ddd; font: 400 14px/1.8 var(--font); }
-.dashboard-main .ticket-reply { gap: 12px; padding: 22px 0 0; border-top: 1px dotted #343434; background: transparent; }
+.dashboard-main .ticket-message[data-author] p { margin: 0; padding: 14px 16px; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); font: 400 15px/1.6 var(--font); }
+.dashboard-main .ticket-reply { gap: 12px; padding: 22px 0 0; border-top: 1px solid var(--line); background: transparent; }
 .dashboard-main .ticket-reply textarea { min-height: 46px; height: 46px; padding: 11px 13px; }
 .dashboard-main .ticket-reply button { width: 46px; min-width: 46px; height: 46px; min-height: 46px; padding: 0; }
 .dashboard-main .ticket-reply button svg { width: 18px; height: 18px; }
@@ -124,11 +124,11 @@
 .owner-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 0 42px; border-block: 1px solid #262626; }
 .owner-stat-grid button { min-height: 130px; align-content: start; gap: 8px; padding: 24px 20px; border: 0; border-radius: 0; background: transparent; color: #eeeeed; }
 .owner-stat-grid button:first-child { padding-left: 0; }
-.owner-stat-grid button + button { border-left: 1px dotted #343434; }
+.owner-stat-grid button + button { border-left: 1px solid var(--line); }
 .owner-stat-grid button:hover { border-color: #343434; background: #111; }
 .owner-stat-grid span { color: #eeeeed; font: 400 30px/1 var(--mono); letter-spacing: -.05em; }
 .owner-stat-grid strong { margin-top: 4px; font: 550 13px/1.5 var(--font); }
-.owner-stat-grid small { color: #888; font: 10px/1.8 var(--mono); }
+.owner-stat-grid small { color: #888; font: 500 12px/1.5 var(--font); }
 .owner-ticket-layout { grid-template-columns: minmax(190px, .72fr) minmax(0, 1.28fr); gap: 28px; align-items: stretch; }
 .owner-queue { padding-right: 24px; border-right: 1px solid #262626; }
 .owner-queue > header { flex-direction: column; align-items: stretch; gap: 18px; }
@@ -159,7 +159,7 @@
 }
 @media (max-width: 900px) {
   .owner-ticket-layout { grid-template-columns: 1fr; gap: 36px; }
-  .owner-queue { padding-right: 0; padding-bottom: 24px; border-right: 0; border-bottom: 1px dotted #343434; }
+  .owner-queue { padding-right: 0; padding-bottom: 24px; border-right: 0; border-bottom: 1px solid var(--line); }
   .owner-queue > header { flex-direction: row; align-items: start; }
   .owner-queue > header select { width: auto; max-width: 190px; }
   .owner-queue .ticket-list { max-height: 300px; overflow-y: auto; }
@@ -167,7 +167,7 @@
 }
 @media (max-width: 800px) {
   .dashboard-workspace { display: block; min-height: 0; }
-  .dashboard-sidebar { padding: 24px 26px; border-right: 0; border-bottom: 1px dotted #343434; }
+  .dashboard-sidebar { padding: 24px 26px; border-right: 0; border-bottom: 1px solid var(--line); }
   .dashboard-sidebar nav { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 0; }
   .dashboard-sidebar nav button { width: auto; min-height: 40px; padding: 4px 0; }
   .dashboard-sidebar nav button.active::before { top: auto; bottom: -3px; left: 0; margin: 0; width: 100%; height: 1px; border: 0; border-radius: 0; background: #9ab6cb; }
@@ -205,7 +205,7 @@
   .dashboard-main .ticket-reply { padding-inline: 0; gap: 9px; }
   .owner-stat-grid { grid-template-columns: 1fr; }
   .owner-stat-grid button, .owner-stat-grid button:first-child { min-height: 0; grid-template-columns: 45px minmax(0, 1fr); align-items: center; gap: 3px 18px; padding: 20px 0; }
-  .owner-stat-grid button + button { border-left: 0; border-top: 1px dotted #343434; }
+  .owner-stat-grid button + button { border-left: 0; border-top: 1px solid var(--line); }
   .owner-stat-grid span { grid-row: 1 / 3; font-size: 26px; }
   .owner-stat-grid strong { margin: 0; }
   .owner-stat-grid small { grid-column: 2; }
@@ -214,4 +214,17 @@
   .dashboard-main .owner-queue .ticket-row { grid-template-columns: 1fr; }
   .dashboard-main .ticket-thread > header { flex-wrap: nowrap; }
   .dashboard-main .ticket-thread > header h2, .dashboard-main .owner-thread-panel > header h2 { font-size: 22px; }
+}
+
+.signin-context { color:var(--muted); margin:0 0 22px; line-height:1.5; }
+
+.dashboard-main [data-player-list] .connection-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.dashboard-main [data-player-list] .connection-row > span {
+  overflow-wrap: anywhere;
+}
+.dashboard-main [data-player-list] .connection-row > button {
+  grid-column: 2;
+  justify-self: end;
 }

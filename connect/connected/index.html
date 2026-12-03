@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c0c0c" />
-    <meta name="description" content="Delight Client account connected." />
+    <meta name="description" content="Delight Launcher account connected." />
     <meta name="referrer" content="no-referrer" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" />
     <link rel="icon" href="/delight-logo.png" type="image/png" />
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/ui.js"></script>
-    <title>Connected to Delight Client</title>
+    <title>Connected to Delight Launcher</title>
   </head>
   <body class="auth-body">
     <div class="page-edge-labels" data-edge-size="medium" aria-hidden="true" inert>
@@ -18,13 +18,10 @@
       <div class="page-edge-rail page-edge-rail--right"><span>Connected</span></div>
     </div>
     <main class="connect-complete">
-      <span class="connect-complete-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m5 12 4 4L19 6" />
-        </svg>
-      </span>
-      <h1>Connected to Delight Client</h1>
-      <p>Your Delight account is connected. You can return to Delight Client now.</p>
+      <img class="connect-flower" src="/delight-logo.png" alt="" />
+      <h1>Connected to Delight Launcher</h1>
+      <p>You can return to Delight Launcher now.</p>
+      <div class="connect-actions"><a class="connect-cancel" href="/dashboard/#connections">Manage connections</a></div>
     </main>
   </body>
 </html>

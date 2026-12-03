@@ -40,6 +40,10 @@ test('ticket links preserve identifiers and reject malformed hashes', () => {
 test('installer selection only accepts a matching published Windows asset from Bloom', () => {
   const release = { tag_name: 'v1.1.11', published_at: '2026-11-07T04:22:10Z', draft: false, prerelease: false, assets: [{ name: 'Bloom.Client_1.1.11_x64-setup.exe', state: 'uploaded', size: 18902161, browser_download_url: 'https://github.com/Parksdotjar/BloomClient-V2/releases/download/v1.1.11/Bloom.Client_1.1.11_x64-setup.exe' }] };
   assert.equal(windowsRelease(release).version, '1.1.11');
+  const name = 'Delight.Client_1.3.0_x64-setup.exe';
+  const url = 'https://github.com/Parksdotjar/BloomClient-V2/releases/download/v1.3.0/' + name;
+  const current = { ...release, tag_name: 'v1.3.0', assets: [{ ...release.assets[0], name, browser_download_url: url }] };
+  assert.equal(windowsRelease(current).url, url);
   for (const patch of [{ draft: true }, { prerelease: true }, { tag_name: 'v1.1.12' }, { published_at: 'invalid' }, { assets: [] }, { assets: {} }, { assets: [{ ...release.assets[0], browser_download_url: 'https://example.com/malware.exe' }] }]) assert.equal(windowsRelease({ ...release, ...patch }), null);
 });
 
@@ -47,7 +51,7 @@ test('each page has one canonical, descriptive share metadata and private pages 
   for (const [path, page] of Object.entries(pages)) {
     const tags = metadataTags(path + 'index.html');
     assert.equal(tags.filter(t => t.attrs.rel === 'canonical').length, 1);
-    assert.equal(tags.find(t => t.attrs.rel === 'canonical').attrs.href, 'https://bloomclient.org' + path);
+    assert.equal(tags.find(t => t.attrs.rel === 'canonical').attrs.href, 'https://delightproductions.org' + path);
     assert.equal(tags.find(t => t.attrs.property === 'og:title').attrs.content, page[0]);
     assert.equal(tags.find(t => t.attrs.name === 'twitter:card').attrs.content, 'summary_large_image');
     assert.equal(tags.some(t => t.attrs.name === 'robots'), !!page[2]);
@@ -110,12 +114,14 @@ test('owner polling preserves the actual composer, selection and focused send bu
   const w = dom.window; let poll, version = 1;
   const ticket = { id: 'fixture', subject: 'Support conversation', category: 'other', status: 'waiting_on_support', updatedAt: '2026-11-09', user: { name: 'Member' } };
   w.notify = () => {}; w.getAccount = async () => ({ user: { id: 'owner' } }); w.getAccountCapabilities = async () => ({ owner: true });
+  w.checkReplayOwner = async () => false;
   w.ticketStatus = { waiting_on_support: 'Waiting for Delight' }; w.formatTicketDate = value => value;
   w.listOwnerTickets = async () => ({ tickets: [ticket] });
   w.getTicket = async () => ({ ticket, messages: [{ authorRole: 'user', createdAt: '2026-11-09', body: 'Message ' + version }] });
   w.setInterval = fn => { poll = fn; return 1; }; w.clearInterval = () => {};
   const sources = await Promise.all(['src/ticket-drafts.js', 'src/retry-state.js', 'src/owner.js'].map(read));
   w.eval(sources.map(source => source.replace(/^import .*$/gm, '').replace(/export /g, '')).join('\n')); await flush();
+  assert.equal(w.document.querySelector('[data-owner-view="replay-access"]').hidden,true);
   w.document.querySelector('[data-owner-recent-list] button').click(); await flush();
   const input = w.document.querySelector('.owner-ticket-reply textarea');
   input.value = 'Unfinished support reply'; input.dispatchEvent(new w.Event('input', { bubbles: true })); input.focus(); input.setSelectionRange(4, 9);

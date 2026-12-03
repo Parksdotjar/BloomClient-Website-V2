@@ -1,5 +1,17 @@
 # Delight Client website design
 
+## Current direction · December 2, 2026
+
+Use the three approved Delight concepts. The root remains a two-product directory, with original screenshots above the product descriptions. The launcher has a centered wing and lavender product name. Studio pairs imagery with feature explanations. Use horizontal public navigation and compact task-oriented account, ticket and Replay workspaces. See src/delight-design.css and review-20261202-2150/DESIGN-SYSTEM.md.
+
+### Navigation and primary-action motion
+
+Use stroke icons for navigation arrows, including a rotating chevron in the project switcher. A primary action inverts under a circular fill from the pointer entry point or the center for keyboard focus. Paint the moving black circle and the white remainder as one opaque background. Only text and icons invert over it. The covered perimeter must blend directly from black to the surrounding surface throughout expansion and reversal. Page snapshots round to 28px as they recede to 92%, crossfade while rounded, then reach square corners at full scale. Both document-transition paths respect reduced motion.
+
+## Previous design decisions
+
+The project catalog shows sharp screenshots at all screen sizes, with a darker gradient behind the centered copy. On hover or keyboard focus, the screenshot scales gently inside its card. The card, gradient, text, and action stay in place. Reduced motion keeps the screenshot still. The homepage account area is one link to Dashboard, with a visible focus state. Downloads and Account use the same two-face title roll as the other hamburger links.
+
 ## Delight Client identity — November 17, 2026
 
 Parks explicitly requested the Delight Client name and supplied `delightLogo.png`. Use its original bytes as `public/delight-logo.png` for website branding and the favicon; Home margin artwork derives from that wing. The former flower direction is superseded. Retain the authentic launcher screenshot rather than inventing a renamed application UI.
@@ -106,7 +118,7 @@ The latest user instruction is to match their own portfolio screenshots basicall
 
 All interactive homepage previews remain removed: do not restore embeds, sample-data captions, Reset controls, or try-it copy. The existing website systems and real Delight identity remain intact.
 
-- Use the original Delight wing logo and original `public/client-home.png`. Never generate replacement branding or fake product UI.
+- Use the original Delight wing logo and the current authentic launcher capture at `public/client-home.png`. The project card and launcher hero share this image. Never generate replacement branding or fake product UI.
 - Use locally bundled DM Sans, the portfolio's `#0c0c0c` canvas, warm near-white text, muted gray copy, thin neutral lines, and restrained Delight blue. Do not copy the portfolio's remote Google Fonts request; fonts remain self-hosted under the existing content policy.
 - Match the 1180px framed public composition, vertical boundary rules, generous central space, compact typography, and cut-corner controls. Retain the corner-positioned link stack with the approved text roll; follow the portfolio's proportions and responsive translation.
 - Static grids, dots, hatching, measurement-like rules, and their masks are approved to match the portfolio. Keep them in presentation layers and margins, mark decorative markup `aria-hidden`, disable pointer interaction, and keep the central reading and control areas clear. CSS gradients may draw these textures; they must not become lighting, glow, or animated backgrounds.
@@ -127,3 +139,8 @@ All interactive homepage previews remain removed: do not restore embeds, sample-
 Run `npm test` and `npm run build`. The legacy demo-source tooling is retained independently, but the website build no longer compiles or imports it. Review desktop/mobile pages and authenticated states using isolated fixtures, never production test publications or tickets. Build Admin independently and deploy both static bundles together with a rollback copy, preserving backend routes, services and storage.
 
 Historical design decisions remain in `UI_CHANGE_HISTORY.md`. `PROFESSIONAL_INTERFACE_REFERENCE.md` remains background guidance; the user's portfolio screenshots and source now take precedence for visual composition.
+The production homepage is the project catalog. Delight Client lives under /projects/bloom-client/ and Delight Studio under /projects/delight-studio/. Client section aliases retain old changelog anchors and ticket links. Sign-in and account callbacks remain shared at their original paths. Project pages reuse the portfolio frame, navigation motion, account header, and reduced-motion behavior.
+
+On the Productions catalog, center the project identity and link over a sharp, full-bleed product screenshot. Use the image-only zoom described above for hover and keyboard focus.
+
+Studio product photography uses actual captures of Studio editing source material. Show the layer timeline for editing. Exclude the Delight Intro demo and the tracks-mode verification image from website artwork. Put project sections in visible navigation and retain the shared account header.

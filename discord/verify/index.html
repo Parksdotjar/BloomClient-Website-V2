@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c0c0c" />
+    <meta name="description" content="Connect your Delight account to unlock the Delight Editors Discord." />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'" />
+    <link rel="icon" href="/delight-logo.png" type="image/png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/ui.js"></script>
+    <script type="module" src="/src/discord-verification.js"></script>
+    <title>Connect Delight Editors</title>
+  </head>
+  <body class="auth-body">
+    <div class="page-edge-labels" data-edge-size="medium" aria-hidden="true" inert>
+      <div class="page-edge-rail page-edge-rail--left"><span>Connect</span></div>
+      <div class="page-edge-rail page-edge-rail--right"><span>Connect</span></div>
+    </div>
+    <main>
+      <div class="connect-shell" data-approval>
+        <section class="connect-panel" aria-labelledby="connect-title">
+          <img class="connect-flower" src="/delight-logo.png" alt="" />
+          <h1 id="connect-title">Connect Delight Editors</h1>
+          <p class="connect-intro">Link your Delight account to unlock the Discord server.</p>
+          <div class="connect-accounts" data-identity hidden>
+            <div class="connect-account" data-selected="true" data-discord-identity>
+              <span class="connect-avatar avatar-fallback" aria-hidden="true" data-account-initials></span>
+              <span><strong data-account-name></strong><small>Delight account</small></span>
+            </div>
+          </div>
+          <div class="connect-permission">
+            <strong>Discord access</strong>
+            <span data-connection-detail>Link your Discord account to receive the Member role.</span>
+          </div>
+          <div class="connect-actions">
+            <button type="button" class="connect-cancel" data-return-to-discord>Return to Discord</button>
+            <button type="button" class="connect-approve" data-link hidden>Approve</button>
+            <button type="button" class="connect-cancel" data-unlink hidden>Disconnect Discord</button>
+          </div>
+          <p class="connect-status" data-status role="status" aria-live="polite">Checking your verification status…</p>
+          <noscript>Enable JavaScript to connect your Discord account.</noscript>
+        </section>
+      </div>
+      <section class="connect-complete" data-complete hidden aria-labelledby="connect-complete-title">
+        <img class="connect-flower" src="/delight-logo.png" alt="" />
+        <h1 id="connect-complete-title" tabindex="-1">Connected to Delight Editors</h1>
+        <p data-complete-copy></p>
+        <div class="connect-actions"><a class="connect-cancel" href="/dashboard/#connections">Manage connections</a></div>
+      </section>
+    </main>
+  </body>
+</html>

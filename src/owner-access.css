@@ -1,0 +1,13 @@
+[data-owner-panel="replay-access"] :is(input, select, button) {
+  border: 1px solid var(--control-line); border-radius: var(--radius); color: var(--text); background: var(--surface);
+  font: inherit; padding: 9px 13px; min-height: 40px; max-width: 100%;
+}
+[data-owner-panel="replay-access"] button { cursor: pointer; }
+.owner-access-search,.owner-access-paging { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+.owner-access-search input { flex: 1; min-width: min(190px, 100%); }
+.owner-access-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.owner-access-row div { min-width: 0; overflow-wrap: anywhere; }
+.owner-access-row span,.owner-access-row small,[data-replay-count] { color: #aaa; font-size: .8rem; }
+.owner-access-row strong,.owner-access-row div span,.owner-access-row small { display: block; }
+.owner-access-paging [hidden] { display: none; }
+

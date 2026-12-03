@@ -4,10 +4,9 @@ import {
   Monitor, Plus, Send, ShieldCheck, Ticket, UserRound, UsersRound,
 } from "lucide";
 import { animate } from "motion/mini";
-import "./header-rail.js";
+
 import "./header-menu.js";
 import { initializeActionFill } from "./action-fill.js";
-import { initializeDashboardTrace } from "./dashboard-trace.js";
 import { initializeJumpFeedback } from "./jump-feedback.js";
 
 // Only the icons used by Delight are bundled. Provider and product marks stay intact.
@@ -112,7 +111,6 @@ const motionSelector = panelSelector;
 /** Presentation only: hidden, focus, ARIA, and timings remain owned by each feature. */
 export function initializeUI(doc, { animateElement = animate } = {}) {
   const stopActionFill = initializeActionFill(doc);
-  const stopDashboardTrace = initializeDashboardTrace(doc, { animateElement });
   const stopJumpFeedback = initializeJumpFeedback(doc, { animateElement });
   const win = doc.defaultView;
   const preference = win.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -176,7 +174,6 @@ export function initializeUI(doc, { animateElement = animate } = {}) {
   preference?.addEventListener("change", onPreferenceChange);
   return () => {
     stopActionFill();
-    stopDashboardTrace();
     stopJumpFeedback();
     observer.disconnect();
     preference?.removeEventListener("change", onPreferenceChange);

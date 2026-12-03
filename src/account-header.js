@@ -25,7 +25,8 @@ const appendAccountIdentity = (element, user) => {
 const renderSignIn = () => {
   const signIn = document.createElement("a");
   signIn.className = "header-signin";
-  signIn.href = "/signin/";
+  const here = location.pathname + location.search + location.hash;
+  signIn.href = (location.pathname.startsWith("/projects/") || location.pathname.startsWith("/replay/")) ? "/signin/?returnTo=" + encodeURIComponent(here) : "/signin/";
   signIn.textContent = "Sign in";
   control.className = "header-auth";
   control.replaceChildren(signIn);

@@ -3,7 +3,9 @@ const repository = 'https://github.com/Parksdotjar/BloomClient-V2/releases/';
 // Only public, complete Windows x64 installers from the real Bloom repository.
 export function windowsRelease(release) {
   if (!release || release.draft || release.prerelease || !/^v?\d+\.\d+\.\d+(?:[.-][\w.-]+)?$/.test(release.tag_name || '') || !Number.isFinite(Date.parse(release.published_at))) return null;
-  const asset = Array.isArray(release.assets) && release.assets.find(asset => asset.name === `Bloom.Client_${release.tag_name.replace(/^v/, '')}_x64-setup.exe` && asset.state === 'uploaded' && asset.size > 0);
+  const version = release.tag_name.replace(/^v/, '');
+  const installerNames = ['Delight.Client', 'Bloom.Client'].map(name => `${name}_${version}_x64-setup.exe`);
+  const asset = Array.isArray(release.assets) && release.assets.find(asset => installerNames.includes(asset.name) && asset.state === 'uploaded' && asset.size > 0);
   if (!asset) return null;
   const prefix = repository + 'download/' + encodeURIComponent(release.tag_name) + '/';
   try { if (!asset.browser_download_url?.startsWith(prefix) || decodeURIComponent(asset.browser_download_url.slice(prefix.length)) !== asset.name) return null; } catch { return null; }
@@ -12,7 +14,7 @@ export function windowsRelease(release) {
 export async function initializeDownloads(doc = document) {
   const links = [...doc.querySelectorAll('[data-windows-download]')];
   if (!links.length) return;
-  const key = 'bloom.public-release.v1';
+  const key = 'delight.public-release.v2';
   const apply = release => {
     const selected = windowsRelease(release); if (!selected) return false;
     links.forEach(link => { link.href = selected.url; });

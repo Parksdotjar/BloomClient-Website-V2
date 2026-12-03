@@ -4,100 +4,54 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c0c0c" />
-    <meta name="description" content="Delight Client. A Minecraft launcher with instance management, mods, and cosmetics." />
+    <meta name="description" content="Explore Delight Launcher, our Minecraft launcher, and Delight Studio, our motion graphics editor." />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://accounts.google.com https://github.com" />
     <link rel="icon" href="/delight-logo.png" type="image/png" />
     <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/home-interactions.css" />
     <script type="module" src="/src/ui.js"></script>
-    <script type="module" src="/src/home-interactions.js"></script>
     <script type="module" src="/src/account-header.js"></script>
-    <script type="module" src="/src/downloads.js"></script>
-    <title>Delight Client</title>
+    <title>Delight Productions</title>
   </head>
   <body>
-    <div class="page-edge-labels" data-edge-size="short" aria-hidden="true" inert>
-      <div class="page-edge-rail page-edge-rail--left"><span>Home</span></div>
-      <div class="page-edge-rail page-edge-rail--right"><span>Home</span></div>
-    </div>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="header-inner">
-        <a class="brand" href="#main" aria-label="Delight Client home">
-          <img src="/delight-logo.png" alt="" width="44" height="44" />
-          <span>Home</span>
-        </a>
-        <div class="header-auth" data-account-control><a class="header-signin" href="/signin/">Sign in</a></div>
-        <nav aria-label="Primary navigation">
-          <a class="active" aria-current="page" href="/" aria-label="Home"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Home</span><span>Home</span></span></span></a>
-          <a href="/changelog/" aria-label="Changelog"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Changelog</span><span>Changelog</span></span></span></a>
-<a href="/tickets/" aria-label="Tickets"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Tickets</span><span>Tickets</span></span></span></a>
-          <a href="/team/" aria-label="Team"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Team</span><span>Team</span></span></span></a>
-          <a href="/community/" aria-label="Community"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Community</span><span>Community</span></span></span></a>
-        </nav>
-
-      </div>
-    </header>
-    <main id="main">
-      <aside class="rebrand-notice" aria-labelledby="rebrand-title">
-        <img src="/delight-logo.png" alt="" width="48" height="48" />
-        <div>
-          <h2 id="rebrand-title">Bloom Client is now Delight Client.</h2>
-          <p>I renamed this project after learning that an unrelated hacked Minecraft client uses the Bloom Client name. That client has no connection to me or this project. I don't want what I'm building to be associated with cheating or mistaken for a hacked client; that is the furthest thing from what I want this project to represent.</p>
-          <p>Delight Client gives the project its own identity. Thank you for supporting it. <span class="rebrand-signature">— Parks</span></p>
-        </div>
-      </aside>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-stage"><div class="grid-art hero-art hero-art--home" aria-hidden="true" inert><div class="hero-art-field"></div><svg class="delight-wing-study delight-wing-study--left" viewBox="0 0 360 540" fill="none" focusable="false">
-                <defs><filter id="delight-wing-edge-left" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="silhouette"><feFuncA type="linear" slope="5" intercept="-2"/></feComponentTransfer><feMorphology in="silhouette" operator="dilate" radius=".6" result="outside"/><feMorphology in="silhouette" operator="erode" radius=".45" result="inside"/><feComposite in="outside" in2="inside" operator="out" result="edge"/><feFlood flood-color="#80bee1"/><feComposite in2="edge" operator="in"/></filter><linearGradient id="delight-wing-inward-left" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0" stop-color="white"/><stop offset=".2" stop-color="white" stop-opacity=".9"/><stop offset=".6" stop-color="white" stop-opacity=".35"/><stop offset=".95" stop-color="white" stop-opacity="0"/></linearGradient><mask id="delight-wing-fade-left" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="540"><rect width="360" height="540" fill="url(#delight-wing-inward-left)"/></mask></defs>
-                <g mask="url(#delight-wing-fade-left)"><image href="/delight-logo.png" x="-355" y="-68" width="650" height="650" filter="url(#delight-wing-edge-left)" opacity=".4"/></g>
-                <path class="delight-wing-guide" d="M0 257H312M120 0V468"/>
-                <path class="delight-wing-measure" d="M120 52H213V174M114 52H126M207 174H219M27 257V362H120M27 356V368M114 362H126"/>
-              </svg><svg class="delight-wing-study delight-wing-study--right" viewBox="0 0 360 540" fill="none" focusable="false">
-                <defs><filter id="delight-wing-edge-right" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="silhouette"><feFuncA type="linear" slope="5" intercept="-2"/></feComponentTransfer><feMorphology in="silhouette" operator="dilate" radius=".6" result="outside"/><feMorphology in="silhouette" operator="erode" radius=".45" result="inside"/><feComposite in="outside" in2="inside" operator="out" result="edge"/><feFlood flood-color="#80bee1"/><feComposite in2="edge" operator="in"/></filter><linearGradient id="delight-wing-inward-right" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0" stop-color="white"/><stop offset=".2" stop-color="white" stop-opacity=".9"/><stop offset=".6" stop-color="white" stop-opacity=".35"/><stop offset=".95" stop-color="white" stop-opacity="0"/></linearGradient><mask id="delight-wing-fade-right" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="540"><rect width="360" height="540" fill="url(#delight-wing-inward-right)"/></mask></defs>
-                <g mask="url(#delight-wing-fade-right)"><image href="/delight-logo.png" x="47" y="70" width="630" height="630" filter="url(#delight-wing-edge-right)" opacity=".4"/></g>
-                <path class="delight-wing-guide" d="M42 385H360M242 56V540"/>
-                <path class="delight-wing-measure" d="M242 126H137V248M236 126H248M131 248H143M338 385V478H242M338 472V484M236 478H248"/>
-              </svg></div>
-          <div class="hero-content">
-            <img class="hero-logo" src="/delight-logo.png" alt="" width="104" height="104" />
-            <h1 id="hero-title">Delight Client</h1>
-            <p class="hero-summary">A Minecraft launcher. Manage instances, install content, tune performance, and launch from one place.</p>
-            <div class="hero-actions">
-              <a class="primary-action cut-action" data-windows-download href="https://github.com/Parksdotjar/BloomClient-V2/releases/download/v1.1.11/Bloom.Client_1.1.11_x64-setup.exe"><span class="button-label">Download for Windows</span><span class="button-icon"><svg data-icon="arrow-down" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></span></a>
-              <a class="source-action" href="https://github.com/Parksdotjar/BloomClient-V2">Source code<svg data-icon="arrow-up-right" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
-            </div>
-            <p class="download-details" data-download-details>v1.1.11 · Windows x64 · Nov 7, 2026</p>
+    <header class="site-header"><div class="header-inner">
+      <a class="brand" href="/" aria-label="Delight Productions home"><img src="/delight-logo.png" alt="" width="44" height="44"><span>Delight Productions</span></a>
+      <div class="header-auth" data-account-control><a class="header-signin" href="/signin/">Sign in</a></div>
+      <nav aria-label="Primary navigation"><a href="/" aria-label="Projects" class="active" aria-current="page"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Projects</span><span>Projects</span></span></span></a><a href="/projects/bloom-client/" aria-label="Delight Launcher"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Delight Launcher</span><span>Delight Launcher</span></span></span></a><a href="/projects/delight-studio/" aria-label="Delight Studio"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Delight Studio</span><span>Delight Studio</span></span></span></a><a href="/replay/home/" aria-label="Delight Replay"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Delight Replay</span><span>Delight Replay</span></span></span></a><a href="/downloads/" aria-label="Downloads"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Downloads</span><span>Downloads</span></span></span></a><a href="/dashboard/" aria-label="Account"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Account</span><span>Account</span></span></span></a></nav>
+    </div></header>
+    <main id="main" class="project-public catalog-home">
+      <header class="catalog-intro"><h1>Our projects</h1><p>Minecraft with Delight Launcher. Motion graphics with Delight Studio.</p></header>
+      <section class="project-catalog" aria-label="Delight projects">
+        <a class="catalog-card" href="/projects/bloom-client/" aria-labelledby="project-bloom-client">
+          <img class="catalog-image" src="/client-home.png" alt="">
+          <div class="catalog-description">
+            <h2 id="project-bloom-client"><img src="/delight-logo.png" alt="" width="48" height="48">Delight Launcher</h2>
+            <p>Manage your Minecraft instances, mods, and cosmetics in one launcher.</p>
+            <span class="catalog-cta">Explore launcher <svg class="navigation-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/navigation-icons.svg#arrow-up-right"/></svg></span>
           </div>
-        </div>
-        <figure class="client-frame" id="client">
-          <img src="/client-home.png" width="1593" height="959" alt="Launcher Home screen showing the instance launcher" fetchpriority="high" />
-          <a class="scroll-cue" href="#features"><span>Explore the client</span><svg data-icon="arrow-down" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6" /></svg></a>
-        </figure>
+        </a>
+        <a class="catalog-card" href="/projects/delight-studio/" aria-labelledby="project-delight-studio">
+          <img class="catalog-image" src="/studio/layer-workspace.png" alt="">
+          <div class="catalog-description">
+            <h2 id="project-delight-studio"><img src="/delight-logo.png" alt="" width="48" height="48">Delight Studio</h2>
+            <p>Edit footage, composite layers, and grade color in one workspace.</p>
+            <span class="catalog-cta">Explore Studio <svg class="navigation-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/navigation-icons.svg#arrow-up-right"/></svg></span>
+          </div>
+        </a>
       </section>
-      <section class="product-details home-capabilities" id="features" aria-labelledby="features-title">
-        <header><span class="eyebrow">INSIDE DELIGHT</span><h2 id="features-title">Manage your<br />Minecraft setup.</h2><p class="overview-copy">Keep your Minecraft instances, content, cosmetics, and captures in one launcher. Each setup has its own settings, with file sync for the things you choose to share.</p></header>
-        <div class="product-details-list">
-          <article class="capability-primary"><span class="capability-index" aria-hidden="true">01</span><h3>Mods, packs and shaders</h3><p>Find content, add it to an instance, and manage what is enabled from one place.</p></article>
-          <article class="capability-primary"><span class="capability-index" aria-hidden="true">02</span><h3>Instances</h3><p>Keep separate setups for different worlds and versions, each with its own content and settings.</p></article>
-          <article><span class="capability-index" aria-hidden="true">03</span><h3>Skins and cloaks</h3><p>Manage your skins, Minecraft capes, and collected Delight cloaks in the Locker.</p></article>
-          <article><span class="capability-index" aria-hidden="true">04</span><h3>File sync</h3><p>Choose which settings and files your instances share, including controls and server lists.</p></article>
-          <article><span class="capability-index" aria-hidden="true">05</span><h3>Screenshots</h3><p>Browse captures from your instances and compare images side by side.</p></article>
-        </div>
-      </section>
-      <section class="project-links home-project" aria-labelledby="project-links-title">
-        <div class="project-links-inner"><header><span class="eyebrow">THE PROJECT</span><h2 id="project-links-title">Development<br />&amp; support.</h2></header><nav aria-label="Delight project resources">
-          <a href="/changelog/" data-resource="changelog"><span class="resource-copy"><span class="resource-title">Changelog</span><small>Read the latest changes.</small></span><span class="resource-details">Search releases<br />Filter changes<br />Jump to a version</span><svg data-icon="arrow-up-right" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
-          <a href="/tickets/" data-resource="tickets"><span class="resource-copy"><span class="resource-title">Tickets</span><small>Contact Delight privately.</small></span><span class="resource-details">Private replies<br />Ticket history<br />Saved drafts</span><svg data-icon="arrow-up-right" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
-          <a href="/community/" data-resource="community"><span class="resource-copy"><span class="resource-title">Community</span><small>Find the official project spaces.</small></span><span class="resource-details">Discord<br />GitHub<br />Source code</span><svg data-icon="arrow-up-right" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
-        </nav></div>
+      <section class="productions-account">
+        <a class="productions-account-link" href="/dashboard/" aria-labelledby="productions-account-title" aria-describedby="productions-account-description">
+          <span class="productions-account-icon" aria-hidden="true"><svg data-icon="user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg></span>
+          <div>
+            <h2 id="productions-account-title">Your Delight account</h2>
+            <p id="productions-account-description">Manage your profile, connected accounts, and sessions.</p>
+          </div>
+          <svg class="productions-account-arrow" data-icon="chevron-right" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
       </section>
     </main>
     <div class="frame-tail" aria-hidden="true"><span></span><span></span><span></span></div>
-    <footer>
-      <span>© 2026 Delight Client</span>
-      <div><a href="/privacypolicy/">Privacy</a><a href="/tos/">Terms</a><a href="https://github.com/Parksdotjar/BloomClient-V2">Source code <span aria-hidden="true">↗</span></a><a href="/tickets/">Tickets</a></div>
-    </footer>
+    <footer><span>© 2026 Delight Productions</span><div><a href="/privacypolicy/">Privacy</a><a href="/tos/">Terms</a></div></footer>
   </body>
 </html>

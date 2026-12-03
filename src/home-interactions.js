@@ -2,7 +2,7 @@ import { animate } from "motion";
 
 const clamp = value => Math.max(0, Math.min(1, value));
 const easeOut = value => 1 - (1 - value) ** 3;
-const colors = { changelog: [145, 200, 179], tickets: [223, 187, 134], community: [219, 160, 183] };
+const accent = [170, 138, 247];
 const mix = (from, to, value) => `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * value)).join(',')})`;
 
 /** Home-only, progressive enhancement. Native links and page navigation remain untouched. */
@@ -61,7 +61,7 @@ export function initializeHomeInteractions(doc, { animateValue = animate } = {})
     const button = doc.createElement('button'); button.type = 'button'; button.className = 'capability-toggle';
     button.textContent = heading.textContent; button.setAttribute('aria-label', heading.textContent); heading.replaceChildren(button);
     content.id = `capability-description-${index + 1}`; button.setAttribute('aria-controls', content.id);
-    const pressure = lettering(button, 550, [155, 196, 228]);
+    const pressure = lettering(button, 550, accent);
     listen(button, 'click', () => select(index));
     listen(button, 'focus', () => { if (button.matches(':focus-visible')) select(index); });
     return { row, heading, content, button, pressure };
@@ -70,7 +70,7 @@ export function initializeHomeInteractions(doc, { animateValue = animate } = {})
   function paintRows() {
     controls.forEach(({ row, content }, i) => {
       row.style.height = `${closed[i] + extra * rowValues[i]}px`;
-      row.style.backgroundColor = mix([12, 12, 12], [18, 26, 32], rowValues[i] * .7);
+      row.style.backgroundColor = mix([24, 24, 24], [34, 34, 34], rowValues[i]);
       content.style.opacity = String(clamp((rowValues[i] - .15) / .65));
     });
   }
@@ -104,7 +104,7 @@ export function initializeHomeInteractions(doc, { animateValue = animate } = {})
 
   const inner = project.querySelector('.project-links-inner'), links = [...project.querySelectorAll('nav a')];
   let selected = -1, partition = 0, amounts = links.map(() => 0), hovering = -1, focused = -1;
-  const resourceLetters = links.map(link => lettering(link.querySelector('.resource-title'), 450, colors[link.dataset.resource]));
+  const resourceLetters = links.map(link => lettering(link.querySelector('.resource-title'), 450, accent));
   project.classList.add('is-enhanced');
   function paintProject() {
     const width = inner.clientWidth;
@@ -112,8 +112,8 @@ export function initializeHomeInteractions(doc, { animateValue = animate } = {})
     const start = width * .4, end = Math.max(240, width * .31);
     inner.style.gridTemplateColumns = narrow?.matches ? '' : `${start + (Math.min(start, end) - start) * partition}px minmax(0, 1fr)`;
     links.forEach((link, i) => {
-      const amount = amounts[i], color = colors[link.dataset.resource];
-      link.style.backgroundColor = mix([12, 12, 12], color, amount * .045);
+      const amount = amounts[i], color = accent;
+      link.style.backgroundColor = mix([16, 16, 16], [34, 34, 34], amount);
       const small = link.querySelector('small'), detail = link.querySelector('.resource-details');
       small.style.opacity = String(1 - amount);
       detail.style.opacity = String(clamp((amount - .2) / .65));

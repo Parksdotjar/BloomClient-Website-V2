@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c0c0c" />
+    <meta name="description" content="Delight Launcher. A Minecraft launcher with instance management, mods, and cosmetics." />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://accounts.google.com https://github.com" />
+    <link rel="icon" href="/delight-logo.png" type="image/png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/home-interactions.css" />
+    <script type="module" src="/src/ui.js"></script>
+    <script type="module" src="/src/home-interactions.js"></script>
+    <script type="module" src="/src/account-header.js"></script>
+    <script type="module" src="/src/downloads.js"></script>
+    <title>Delight Launcher</title>
+  </head>
+  <body>
+    <div class="page-edge-labels" data-edge-size="short" aria-hidden="true" inert>
+      <div class="page-edge-rail page-edge-rail--left"><span>Home</span></div>
+      <div class="page-edge-rail page-edge-rail--right"><span>Home</span></div>
+    </div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#main" aria-label="Delight Launcher home">
+          <img src="/delight-logo.png" alt="" width="44" height="44" />
+          <span>Home</span>
+        </a>
+        <div class="header-auth" data-account-control><a class="header-signin" href="/signin/">Sign in</a></div>
+        <nav aria-label="Primary navigation">
+          <a class="active" aria-current="page" href="/" aria-label="Home"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Home</span><span>Home</span></span></span></a>
+          <a href="/changelog/" aria-label="Changelog"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Changelog</span><span>Changelog</span></span></span></a>
+<a href="/tickets/" aria-label="Tickets"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Tickets</span><span>Tickets</span></span></span></a>
+          <a href="/team/" aria-label="Team"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Team</span><span>Team</span></span></span></a>
+          <a href="/community/" aria-label="Community"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Community</span><span>Community</span></span></span></a>
+        </nav>
+
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-stage">
+          <div class="hero-content">
+            <img class="hero-logo" src="/delight-logo.png" alt="" width="104" height="104" />
+            <h1 id="hero-title">Delight <span>Launcher</span></h1>
+            <p class="hero-summary">A Minecraft launcher. Manage instances, install content, tune performance, and launch from one place.</p>
+            <div class="hero-actions">
+              <a class="primary-action cut-action" data-windows-download href="https://github.com/Parksdotjar/BloomClient-V2/releases/download/v1.3.0/Delight.Client_1.3.0_x64-setup.exe"><span class="button-label">Download for Windows</span><span class="button-icon"><svg data-icon="arrow-down" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></span></a>
+              <a class="source-action" href="https://github.com/Parksdotjar/BloomClient-V2">Source code<svg data-icon="arrow-up-right" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+            </div>
+            <p class="download-details" data-download-details>v1.3.0 · Windows x64 · Nov 22, 2026</p>
+          </div>
+        </div>
+        <figure class="client-frame" id="client">
+          <img src="/client-home.png" width="1591" height="957" alt="Launcher Home screen showing the selected instance, Play button, and news" fetchpriority="high" />
+          <a class="scroll-cue" href="#features"><span>Explore the launcher</span><svg data-icon="arrow-down" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6" /></svg></a>
+        </figure>
+      </section>
+      <section class="product-details home-capabilities" id="features" aria-labelledby="features-title">
+        <header><span class="eyebrow">INSIDE DELIGHT</span><h2 id="features-title">Manage your<br />Minecraft setup.</h2><p class="overview-copy">Keep your Minecraft instances, content, cosmetics, and captures in one launcher. Each setup has its own settings, with file sync for the things you choose to share.</p></header>
+        <div class="product-details-list">
+          <article class="capability-primary"><span class="capability-index" aria-hidden="true">01</span><h3>Mods, packs and shaders</h3><p>Find content, add it to an instance, and manage what is enabled from one place.</p></article>
+          <article class="capability-primary"><span class="capability-index" aria-hidden="true">02</span><h3>Instances</h3><p>Keep separate setups for different worlds and versions, each with its own content and settings.</p></article>
+          <article><span class="capability-index" aria-hidden="true">03</span><h3>Skins and cloaks</h3><p>Manage your skins, Minecraft capes, and collected Delight cloaks in the Locker.</p></article>
+          <article><span class="capability-index" aria-hidden="true">04</span><h3>File sync</h3><p>Choose which settings and files your instances share, including controls and server lists.</p></article>
+          <article><span class="capability-index" aria-hidden="true">05</span><h3>Screenshots</h3><p>Browse captures from your instances and compare images side by side.</p></article>
+        </div>
+      </section>
+      <section class="project-links home-project" aria-labelledby="project-links-title">
+        <div class="project-links-inner"><header><span class="eyebrow">THE PROJECT</span><h2 id="project-links-title">Development<br />&amp; support.</h2></header><nav aria-label="Delight project resources">
+          <a href="/changelog/" data-resource="changelog"><span class="resource-copy"><span class="resource-title">Changelog</span><small>Read the latest changes.</small></span><span class="resource-details">Search releases<br />Filter changes<br />Jump to a version</span><svg data-icon="arrow-up-right" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+          <a href="/tickets/" data-resource="tickets"><span class="resource-copy"><span class="resource-title">Tickets</span><small>Contact Delight privately.</small></span><span class="resource-details">Private replies<br />Ticket history<br />Saved drafts</span><svg data-icon="arrow-up-right" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+          <a href="/community/" data-resource="community"><span class="resource-copy"><span class="resource-title">Community</span><small>Find the official project spaces.</small></span><span class="resource-details">Discord<br />GitHub<br />Source code</span><svg data-icon="arrow-up-right" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+        </nav></div>
+      </section>
+    </main>
+    <div class="frame-tail" aria-hidden="true"><span></span><span></span><span></span></div>
+    <footer>
+      <span>© 2026 Delight Launcher</span>
+      <div><a href="/privacypolicy/">Privacy</a><a href="/tos/">Terms</a><a href="https://github.com/Parksdotjar/BloomClient-V2">Source code <svg class="navigation-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/navigation-icons.svg#arrow-up-right"/></svg></a><a href="/tickets/">Tickets</a></div>
+    </footer>
+  </body>
+</html>

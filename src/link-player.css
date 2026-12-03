@@ -1,0 +1,14 @@
+#link-player-form { display: grid; gap: 20px; margin-block: 24px 12px; }
+#link-player-form[hidden] { display: none; }
+.player-slots { display: block; position: relative; }
+.slot-track { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: clamp(3px,1vw,7px); }
+.slot-track > span { display: grid; place-items: center; height: clamp(38px,10vw,56px); border-radius: 7px; background: #1e1e1e; border: 1px solid #393939; color: #fafaf8; font: 600 clamp(18px,4vw,25px)/1 ui-monospace, monospace; }
+.player-slots input { position: absolute; inset: 0; z-index: 1; width: 100%; opacity: 0; cursor: text; }
+.player-slots:focus-within .active { outline: 2px solid currentColor; outline-offset: 2px; }
+.slot-track b { animation: arrive 170ms ease-out; }
+@keyframes arrive { from { opacity: .3; transform: translateY(4px) scale(.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slot-track b { animation: none; } }
+#link-player-form + .connect-actions > .connect-approve { width: 100%; }
+#link-player-form + .connect-actions > :is(button[form], [data-return-launcher]) { flex: 0 0 50%; width: 50%; min-width: 0; }
+.player-connections-link { display: inline-block; padding: 8px 4px; margin-top: 4px; color: #aaa; font-size: 12px; text-underline-offset: 3px; }
+.player-connections-link:is(:hover, :focus-visible) { color: #eee; text-decoration: underline; }

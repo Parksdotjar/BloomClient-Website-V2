@@ -23,26 +23,23 @@
   --control-edge: #484848; --control-face: #151515;
 }
 .signin-providers button::before, .signin-providers button::after,
-.connect-actions button::before, .connect-actions button::after,
+.connect-actions :is(button, a)::before, .connect-actions :is(button, a)::after,
 .signin-card .primary-action::before, .signin-card .primary-action::after,
-.team-owner-copy > a::before, .team-owner-copy > a::after,
-.community-route-action::before, .community-route-action::after {
+.team-owner-copy > a::before, .team-owner-copy > a::after {
   content: ""; position: absolute; pointer-events: none;
-  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 5px);
+  border-radius: var(--radius);
 }
-.signin-providers button::before, .connect-actions button::before,
-.signin-card .primary-action::before, .team-owner-copy > a::before,
-.community-route-action::before { inset: 0; z-index: -2; background: var(--control-edge); }
-.signin-providers button::after, .connect-actions button::after,
-.signin-card .primary-action::after, .team-owner-copy > a::after,
-.community-route-action::after { inset: 1px; z-index: -1; background: var(--control-face); }
+.signin-providers button::before, .connect-actions :is(button, a)::before,
+.signin-card .primary-action::before, .team-owner-copy > a::before { inset: 0; z-index: -2; background: var(--control-edge); }
+.signin-providers button::after, .connect-actions :is(button, a)::after,
+.signin-card .primary-action::after, .team-owner-copy > a::after { inset: 1px; z-index: -1; background: var(--control-face); }
 .signin-providers button:hover:not(:disabled) {
   --control-edge: #a2a2a2; --control-face: #202020; background: transparent; color: #fff;
 }
 .signin-providers button:disabled { opacity: .55; cursor: not-allowed; }
 .signin-providers img {
   box-sizing: content-box; width: 22px; height: 22px; padding: 15px;
-  border-right: 1px dotted #484848; object-fit: contain;
+  border-right: 0; object-fit: contain;
 }
 .signin-terms {
   margin: 24px 0 0; padding-top: 22px; border-top: 1px dotted #343434;
@@ -60,29 +57,30 @@
   padding: 13px 16px; border: 1px solid #303030; border-radius: 2px; background: #111;
 }
 .connect-account:hover { border-color: #626262; background: #151515; }
-.connect-account[data-selected="true"] { border-color: #8aabc2; background: #121619; }
+.connect-account[data-selected="true"] { border-color: var(--muted); background: var(--raised); }
+.connect-account[data-discord-identity] { cursor: default; }
 .connect-account:disabled { opacity: .55; cursor: wait; }
 .connect-avatar { width: 36px; height: 36px; background: #242424; font-size: 12px; font-weight: 550; }
 .connect-account strong { color: #e4e4e4; font: 550 14px/1.4 var(--font); }
 .connect-account small { color: #999; font: 400 12px/1.4 var(--font); }
-.connect-account i { width: 14px; height: 14px; border-color: #626262; }
-.connect-account[data-selected="true"] i { border: 4px solid #9bc4e4; }
+.connect-account .selection-check { width: 16px; height: 16px; color: var(--text); visibility: hidden; }
+.connect-account[data-selected="true"] .selection-check { visibility: visible; }
 .connect-permission { margin-top: 22px; padding: 20px 0; border-block: 1px dotted #343434; }
 .connect-permission strong { color: #d4d4d4; font: 550 13px/1.5 var(--font); }
 .connect-permission span { color: #999; font: 400 13px/1.7 var(--font); }
 .connect-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
-.connect-actions button, .signin-card .primary-action {
+.connect-actions :is(button, a), .signin-card .primary-action {
   position: relative; isolation: isolate; min-height: 46px; padding: 12px 18px;
   border: 0; border-radius: 0; clip-path: none; background: transparent;
   color: #202020; font: 650 13px/1.5 var(--font);
   --control-edge: #f0f0ed; --control-face: #e1e1de;
 }
 .connect-actions .connect-cancel { --control-edge: #484848; --control-face: #151515; color: #c3c3c3; }
-.connect-actions button:hover:not(:disabled), .signin-card .primary-action:hover:not(:disabled) {
+.connect-actions :is(button, a):hover:not(:disabled), .signin-card .primary-action:hover:not(:disabled) {
   --control-face: #fff; --control-edge: #fff; color: #111; background: transparent;
 }
 .connect-actions .connect-cancel:hover:not(:disabled) { --control-face: #202020; --control-edge: #a2a2a2; color: #fff; }
-.connect-actions button:disabled, .signin-card .primary-action:disabled { opacity: .55; cursor: not-allowed; }
+.connect-actions :is(button, a):disabled, .signin-card .primary-action:disabled { opacity: .55; cursor: not-allowed; }
 .connect-status { min-height: 24px; margin: 18px 0 0; font: 400 12px/1.8 var(--font); color: #a2a2a2; }
 .connect-complete {
   width: 100%; min-height: 100svh; margin: 0; padding: 80px 48px;
@@ -95,9 +93,10 @@
 .connect-complete-mark svg { width: 23px; height: 23px; stroke-width: 1.7; }
 .connect-complete h1 { max-width: 520px; font: 550 clamp(30px, 4vw, 42px)/1.12 var(--font); letter-spacing: -.045em; }
 .connect-complete p { max-width: 390px; margin: 20px 0 0; color: #a2a2a2; font: 400 14px/1.8 var(--font); }
+.connect-text-action { margin-top: 24px; color: #d4d4d4; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
 .signin-card { text-align: center; }
 .signin-card p { margin: 24px 0; color: #a2a2a2; font: 400 14px/1.8 var(--font); }
-.signin-card [data-status] { padding-block: 22px; border-block: 1px dotted #343434; overflow-wrap: anywhere; }
+.signin-card [data-status] { padding-block: 12px; overflow-wrap: anywhere; }
 .signin-card a { color: #bcbcbc; font-size: 12px; text-decoration: underline; text-decoration-color: #555; text-underline-offset: 4px; }
 .signin-card a:hover { color: #fff; }
 .signin-card [hidden], .connect-panel [hidden] { display: none; }
@@ -144,9 +143,6 @@
 .community-route-copy small { color: #888; font: 9px/1.5 var(--mono); letter-spacing: .1em; }
 .community-route-copy strong { margin-top: 8px; color: #e4e4e4; font: 550 26px/1.25 var(--font); letter-spacing: -.035em; }
 .community-route-copy p { max-width: 520px; margin-top: 12px; color: #a4a4a4; font: 400 14px/1.8 var(--font); }
-.community-discord .community-route-action { --control-edge: #f0f0ed; --control-face: #e1e1de; background: transparent; color: #202020; border: 0; }
-.community-route:hover .community-route-action { --control-edge: #a2a2a2; --control-face: #202020; color: #fff; }
-.community-discord:hover .community-route-action { --control-edge: #fff; --control-face: #fff; color: #111; }
 .community-route-action svg { width: 15px; height: 15px; stroke-width: 1.7; }
 .community-follow { grid-template-columns: 1fr 1fr; gap: 0; padding: 0; }
 .community-follow > div { padding: 40px 48px; }
@@ -237,7 +233,24 @@
 @media (max-width: 380px) {
   .signin-shell, .connect-shell, .signin-page { padding-inline: 18px; }
   .connect-actions { gap: 8px; }
-  .connect-actions button { padding-inline: 12px; }
+  .connect-actions :is(button, a) { padding-inline: 12px; }
   .legal-layout > aside nav { grid-template-columns: 1fr; }
   .legal-document { padding-inline: 20px; }
+}
+
+/* Shared account-flow layout, including terminal and recovery states. */
+:is(.connect-shell, .signin-shell, .signin-page, .connect-complete) { padding-block: clamp(56px, 9vh, 90px); }
+.connect-panel, .signin-card, .signin-panel { text-align: center; }
+.connect-panel { width: min(100%, 510px); min-width: 0; }
+.connect-flower { margin: 0 auto 20px; object-fit: contain; }
+.connect-intro { margin: 12px auto 26px; text-wrap: pretty; }
+.connect-account { text-align: left; }
+.connect-actions { display: flex; justify-content: center; flex-wrap: wrap; }
+.connect-actions > :is(button, a) { display: inline-flex; justify-content: center; align-items: center; text-decoration: none; min-width: min(168px, 100%); }
+.connect-actions > [hidden], .connect-complete[hidden], .connect-shell[hidden] { display: none; }
+.connect-status:empty { display: none; }
+.connect-status { text-wrap: pretty; }
+.connect-complete h1 { margin: 0; }
+@media (max-width: 420px) {
+  .connect-actions > :is(button, a) { flex: 1 1 125px; min-width: 0; }
 }

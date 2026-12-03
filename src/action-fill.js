@@ -2,7 +2,7 @@ import { animate } from "motion";
 
 // Only the existing pale primary actions, never provider marks or destructive controls.
 export const actionFillSelector = [
-  "a.cut-action", "button.cut-action", ".signin-card .primary-action",
+  "a.cut-action", "button.cut-action", ".studio-cover .project-action", ".signin-card .primary-action",
   ".connect-approve", ".community-discord .community-route-action",
   '.dashboard-main .ticket-form-footer button[type="submit"]',
   '.dashboard-main .ticket-reply button[type="submit"]',
@@ -10,8 +10,17 @@ export const actionFillSelector = [
   ".dashboard-main .ticket-empty-state > button",
 ].join(",");
 
-/** A decorative difference layer inverts the real label/icon together with its face.
- * No duplicate controls, cloned labels, click interception or pointermove loop. */
+// Give plain text its own foreground paint without duplicating labels or controls.
+function wrapText(el) {
+  for (const node of [...el.childNodes]) {
+    if (node.nodeType !== 3 || !node.textContent.trim()) continue;
+    const label = el.ownerDocument.createElement("span");
+    label.dataset.fillLabel = "";
+    node.replaceWith(label);
+    label.append(node);
+  }
+}
+
 export function initializeActionFill(doc, { animateValue = animate } = {}) {
   const win = doc.defaultView;
   const reduced = win.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -27,17 +36,10 @@ export function initializeActionFill(doc, { animateValue = animate } = {}) {
   };
   const ensure = (el) => {
     let state = states.get(el);
-    if (state && state.layer.parentElement === el) return state;
-    if (state) cancel(state);
-    const layer = doc.createElement("span");
-    layer.className = "action-fill-layer";
-    layer.setAttribute("aria-hidden", "true");
-    const ink = doc.createElement("span");
-    ink.className = "action-fill-ink";
-    layer.append(ink);
-    el.append(layer);
+    if (state) return state;
+    wrapText(el);
     el.setAttribute("data-action-fill", "");
-    state = { layer, ink, cells: [], progress: 0, version: 0, pointer: false, keyboard: false, shown: false, playback: null };
+    state = { el, progress: 0, version: 0, pointer: false, keyboard: false, shown: false, playback: null };
     states.set(el, state);
     return state;
   };
@@ -45,40 +47,15 @@ export function initializeActionFill(doc, { animateValue = animate } = {}) {
     const box = el.getBoundingClientRect();
     const x = event ? Math.max(0, Math.min(box.width, event.clientX - box.left)) : box.width / 2;
     const y = event ? Math.max(0, Math.min(box.height, event.clientY - box.top)) : box.height / 2;
-    const size = 8;
-    const radius = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) + size;
-    const pixels = doc.createDocumentFragment();
-    state.cells = [];
-    // Fixed-size cells follow the same circular wave. Spatial noise scatters
-    // only its leading edge; cells never shimmer or rerandomize while moving.
-    for (let row = 0; row < Math.ceil(box.height / size); row++) {
-      for (let col = 0; col < Math.ceil(box.width / size); col++) {
-        const left = col * size, top = row * size;
-        const width = Math.min(size, box.width - left);
-        const height = Math.min(size, box.height - top);
-        let hash = Math.imul(col + 1, 374761393) ^ Math.imul(row + 1, 668265263);
-        hash = Math.imul(hash ^ (hash >>> 13), 1274126177);
-        const noise = ((hash ^ (hash >>> 16)) >>> 0) / 4294967295;
-        const distance = Math.hypot(left + width / 2 - x, top + height / 2 - y);
-        const threshold = Math.max(0.015, Math.min(0.985, (distance + (noise - 0.5) * size * 4.5) / radius));
-        const pixel = doc.createElement("span");
-        pixel.className = "action-fill-pixel";
-        Object.assign(pixel.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
-        pixels.append(pixel);
-        state.cells.push({ pixel, threshold, visible: false });
-      }
-    }
-    state.ink.replaceChildren(pixels);
-    state.progress = 0;
+    // Percentages keep the origin attached to the control when its label resizes.
+    const center = box.width && box.height ? `${100 * x / box.width}% ${100 * y / box.height}%` : "50% 50%";
+    el.style.setProperty("--fill-origin", center);
   };
   const render = (state, progress) => {
     state.progress = Math.max(0, Math.min(1, progress));
-    for (const cell of state.cells) {
-      const visible = state.progress >= cell.threshold;
-      if (visible === cell.visible) continue;
-      cell.visible = visible;
-      cell.pixel.style.opacity = visible ? "1" : "0";
-    }
+    const face = state.progress === 1 ? "covered" : state.progress === 0 ? "" : "moving";
+    if (state.el.dataset.actionFill !== face) state.el.dataset.actionFill = face;
+    state.el.style.setProperty("--fill-radius", `${state.progress * 100}%`);
   };
   const paint = (el, state, immediate = false) => {
     const show = !disabled(el) && (state.pointer || state.keyboard);
@@ -90,7 +67,7 @@ export function initializeActionFill(doc, { animateValue = animate } = {}) {
     if (immediate || reduced?.matches || !el.isConnected) { render(state, to); return; }
     const version = state.version;
     const playback = animateValue(from, to, {
-      duration: show ? 0.5 : 0.38,
+      duration: show ? 0.34 : 0.24,
       ease: [0.65, 0, 0.35, 1],
       onUpdate(value) {
         if (state.version === version && el.isConnected) render(state, value);
@@ -140,9 +117,12 @@ export function initializeActionFill(doc, { animateValue = animate } = {}) {
     state.pointer = state.keyboard = false;
     paint(el, state, true);
   };
-  const observer = new win.MutationObserver(() => {
+  const observer = new win.MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === "childList" && states.has(record.target)) wrapText(record.target);
+    }
     for (const [el, state] of states) {
-      if (!el.isConnected || state.layer.parentElement !== el) {
+      if (!el.isConnected) {
         cancel(state);
         states.delete(el);
       } else if (disabled(el)) reset(el, state);
@@ -174,7 +154,9 @@ export function initializeActionFill(doc, { animateValue = animate } = {}) {
     hover?.removeEventListener("change", preferenceChanged);
     for (const [el, state] of states) {
       cancel(state);
-      state.layer.remove();
+      el.style.removeProperty("--fill-origin");
+      el.style.removeProperty("--fill-radius");
+      for (const label of el.querySelectorAll(":scope > [data-fill-label]")) label.replaceWith(...label.childNodes);
       el.removeAttribute("data-action-fill");
     }
     states.clear();

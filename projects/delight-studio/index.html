@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c0c0c" />
+    <meta name="description" content="Delight Studio" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://accounts.google.com https://github.com" />
+    <link rel="icon" href="/delight-logo.png" type="image/png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/ui.js"></script>
+    <script type="module" src="/src/account-header.js"></script>
+    <title>Delight Studio</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="header-inner">
+      <a class="brand" href="/" aria-label="Delight Productions home"><img src="/delight-logo.png" alt="" width="44" height="44"><span>Delight Productions</span></a>
+      <div class="header-auth" data-account-control><a class="header-signin" href="/signin/">Sign in</a></div>
+      <!-- studio-menu -->
+    </div></header>
+    <main id="main" class="studio-public">
+<section class="studio-cover">
+        <img src="/studio/earthrise.jpg" alt="" fetchpriority="high">
+        <div class="studio-cover-copy"><p class="studio-kicker">Motion graphics &amp; compositing</p>
+          <h1>Delight Studio</h1>
+          <p>Layer footage, shape motion with keyframes, and grade the final frame in one editor.</p>
+          <a class="project-action" href="downloads/">Download Studio <svg class="navigation-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/navigation-icons.svg#arrow-down"/></svg></a>
+        </div><a class="photo-credit" href="https://images.nasa.gov/details/as08-14-2383">Earthrise &middot; NASA / Apollo 8</a>
+      </section>
+      <section class="studio-editorial">
+        <div class="studio-story"><div><p class="studio-kicker">Inside the editor</p><h2>The layer timeline</h2></div>
+        <div><p>A photograph and a title, timed separately. The opacity keys fade the title into the frame while the lunar horizon holds still.</p><a class="studio-link" href="/projects/delight-studio/workflow/">Explore the workspace <svg class="navigation-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/navigation-icons.svg#arrow-up-right"/></svg></a></div></div>
+        <a class="studio-shot" href="/studio/layer-workspace.png" aria-label="Open full-size image: Earthrise composition with its title and photographic layers on the Studio timeline"><img src="/studio/layer-workspace.png" alt="Earthrise composition with its title and photographic layers on the Studio timeline" loading="lazy"></a>
+      </section>
+      <div class="studio-related">
+        <a href="motion/"><img loading="lazy" src="/studio/ease.png" alt=""><strong>Motion</strong><span>Edit easing curves and overshoot <svg class="navigation-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/navigation-icons.svg#arrow-right"/></svg></span></a>
+        <a href="color/"><img loading="lazy" src="/studio/color-workspace.png" alt=""><strong>Color</strong><span>Grade a frame in Color Studio <svg class="navigation-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/navigation-icons.svg#arrow-right"/></svg></span></a>
+      </div>
+    </main>
+    <div class="frame-tail" aria-hidden="true"><span></span><span></span><span></span></div>
+    <footer><span>© 2026 Delight Productions</span><div><a href="/privacypolicy/">Privacy</a><a href="/tos/">Terms</a></div></footer>
+  </body>
+</html>

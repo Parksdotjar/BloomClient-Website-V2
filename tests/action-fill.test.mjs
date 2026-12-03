@@ -34,19 +34,17 @@ test("fill starts at the pointer and leaves the original download and accessible
   app.button.addEventListener("click", (e) => { e.preventDefault(); clicked++; });
   const label = app.button.firstElementChild;
   app.pointer("pointerover");
-  const ink = app.doc.querySelector(".action-fill-ink");
-  assert.equal(ink.children.length, 150, "8px cells are coarse but numerous on a full button");
+  assert.equal(app.button.children.length, 2);
   assert.equal(app.calls[0].from, 0);
   assert.equal(app.calls[0].to, 1);
-  app.calls[0].sample(0.1);
-  const filled = [...ink.children].filter(pixel => pixel.style.opacity === "1");
-  assert.ok(filled.length > 0 && filled.length < 30);
-  assert.ok(filled.every(pixel => parseFloat(pixel.style.left) < 40), "wave starts near the pointer");
+  app.calls[0].sample(0.5);
+  assert.match(app.button.style.getPropertyValue("--fill-origin"), /^2.5% 21.739/);
+  assert.equal(app.button.style.getPropertyValue("--fill-radius"), "50%");
   app.calls[0].sample(1);
-  assert.ok([...ink.children].every(pixel => pixel.style.opacity === "1"), "every edge cell fills");
+  assert.equal(app.button.dataset.actionFill, "covered");
   assert.equal(app.button.firstElementChild, label);
   assert.equal(app.button.textContent, "Download");
-  assert.equal(ink.parentElement.getAttribute("aria-hidden"), "true");
+  assert.equal(app.button.querySelector("svg").getAttribute("aria-hidden"), "true");
   assert.equal(app.button.getAttribute("href"), "/installer.exe");
   assert.ok(app.button.hasAttribute("download"));
   app.button.click();
@@ -60,42 +58,36 @@ test("rapid exit and re-entry reverse from the current fill without moving the o
   const app = fixture();
   app.pointer("pointerover");
   await Promise.resolve();
-  const ink = app.doc.querySelector(".action-fill-ink");
-  const pixels = [...ink.children];
+  const radius = () => app.button.style.getPropertyValue("--fill-radius");
   app.calls[0].sample(0.37);
+  const originalCenter = app.button.style.getPropertyValue("--fill-origin");
   app.pointer("pointerout");
   app.pointer("pointerover", app.button, { x: 298 });
   assert.equal(app.calls.length, 3);
   assert.ok(app.calls[0].canceled && app.calls[1].canceled);
-  assert.deepEqual([...ink.children], pixels, "reversal keeps the same grid and origin");
+  assert.equal(app.button.style.getPropertyValue("--fill-origin"), originalCenter);
   assert.equal(app.calls[1].from, 0.37);
   assert.equal(app.calls[2].from, 0.37);
   app.calls[2].sample(0.6);
-  const beforeStaleUpdate = pixels.map(pixel => pixel.style.opacity);
+  const beforeStaleUpdate = radius();
   app.calls[0].sample(1);
   app.calls[0].finish();
   await Promise.resolve();
   assert.equal(app.calls[2].canceled, false, "old completion cannot cancel the new animation");
-  assert.deepEqual(pixels.map(pixel => pixel.style.opacity), beforeStaleUpdate, "old update cannot repaint a new wave");
+  assert.deepEqual(radius(), beforeStaleUpdate, "old update cannot repaint a new wave");
   app.stop(); app.dom.window.close();
 });
 
-test("pixel coverage grows monotonically with a scattered radial edge, then clears completely", () => {
+test("the disk covers the farthest corner from any edge of the button", () => {
   const app = fixture();
-  app.pointer("pointerover");
-  const pixels = [...app.button.querySelectorAll('.action-fill-pixel')];
-  let previous = new Set();
-  for (const progress of [0.1, 0.25, 0.4, 0.6, 0.8, 1]) {
-    app.calls[0].sample(progress);
-    const next = new Set(pixels.filter(pixel => pixel.style.opacity === "1"));
-    assert.ok(next.size > previous.size);
-    assert.ok([...previous].every(pixel => next.has(pixel)), "noise does not flicker filled cells off");
-    previous = next;
-  }
-  assert.equal(previous.size, pixels.length);
+  app.pointer("pointerover", app.button, { x: 100, y: 50 });
+  app.calls[0].sample(1);
+  assert.equal(app.button.style.getPropertyValue("--fill-origin"), "0% 0%");
+  assert.equal(app.button.dataset.actionFill, "covered");
   app.pointer("pointerout");
   app.calls[1].sample(0);
-  assert.ok(pixels.every(pixel => pixel.style.opacity === "0"));
+  assert.equal(app.button.style.getPropertyValue("--fill-radius"), "0%");
+  assert.equal(app.button.dataset.actionFill, "");
   app.stop(); app.dom.window.close();
 });
 
@@ -116,25 +108,38 @@ test("dynamic send buttons retain form submission and reset when disabled", asyn
   assert.equal(new app.dom.window.FormData(workspace.querySelector("form")).get("message"), "Reply text");
   send.disabled = true;
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.ok([...send.querySelectorAll(".action-fill-pixel")].every(pixel => pixel.style.opacity !== "1"));
+  assert.equal(send.style.getPropertyValue("--fill-radius"), "0%");
   const count = app.calls.length;
   app.pointer("pointerover", send);
   assert.equal(app.calls.length, count);
   app.pointer("pointerover", app.doc.querySelector(".danger-button"));
-  assert.equal(app.doc.querySelector(".danger-button .action-fill-layer"), null);
+  assert.equal(app.doc.querySelector(".danger-button[data-action-fill]"), null);
   app.stop(); app.dom.window.close();
 });
 
 test("keyboard uses the center; reduced motion is immediate and touch does not arm hover", () => {
   const app = fixture({ reduced: true });
   app.pointer("pointerover", app.button, { pointerType: "touch" });
-  assert.equal(app.button.querySelector(".action-fill-layer"), null);
+  assert.equal(app.button.getAttribute("data-action-fill"), null);
   app.button.focus();
-  const ink = app.button.querySelector(".action-fill-ink");
-  assert.ok(ink);
-  assert.ok([...ink.children].every(pixel => pixel.style.opacity === "1"));
+  assert.equal(app.button.style.getPropertyValue("--fill-origin"), "50% 50%");
+  assert.equal(app.button.dataset.actionFill, "covered");
   assert.equal(app.calls.length, 0);
   app.button.blur();
-  assert.ok([...ink.children].every(pixel => pixel.style.opacity === "0"));
+  assert.equal(app.button.dataset.actionFill, "");
   app.stop(); app.dom.window.close();
+});
+
+test("plain-text buttons keep updated labels during hover and restore their text nodes on cleanup", async () => {
+  const app = fixture();
+  app.button.textContent = "Save";
+  app.pointer("pointerover");
+  assert.equal(app.button.querySelector("[data-fill-label]").textContent, "Save");
+  app.button.textContent = "Saving…";
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(app.button.querySelector("[data-fill-label]").textContent, "Saving…");
+  app.stop();
+  assert.equal(app.button.firstChild.nodeType, 3);
+  assert.equal(app.button.textContent, "Saving…");
+  app.dom.window.close();
 });

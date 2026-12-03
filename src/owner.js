@@ -1,4 +1,5 @@
 import { getAccount } from "./auth-client.js";
+import { checkReplayOwner, loadPeople } from "./owner-access.js";
 import { notify } from "./notification-bar.js";
 import { bindTicketDraft } from "./ticket-drafts.js";
 import { retryState } from "./retry-state.js";
@@ -6,6 +7,7 @@ import { formatTicketDate, getAccountCapabilities, getTicket, listOwnerTickets, 
 
 const panels = [...document.querySelectorAll("[data-owner-panel]")];
 const viewButtons = [...document.querySelectorAll("[data-owner-view]")];
+const replayTab = document.querySelector('[data-owner-view="replay-access"]');
 const categoryNames = { technical: "Technical", launcher: "Launcher", cosmetics: "Cosmetics", account: "Account", other: "Other" };
 let allTickets = [];
 let selectedTicketId = null;
@@ -14,7 +16,13 @@ let userId;
 let replyDraft;
 let threadSignature = '';
 
-const setView = (name) => {
+const setView = (name, updateAddress = true) => {
+  if (name === "replay-access" && replayTab.hidden) name = "overview";
+  if (updateAddress && location.hash.slice(1) !== name) {
+    history.pushState(null, "", name === "overview" ? location.pathname : "#" + name);
+  }
+  if (name === "replay-access") loadPeople();
+
   for (const panel of panels) panel.hidden = panel.dataset.ownerPanel !== name;
   for (const button of viewButtons) button.classList.toggle("active", button.dataset.ownerView === name);
   document.querySelector(`[data-owner-panel="${name}"] h1`)?.focus({ preventScroll: true });
@@ -135,10 +143,21 @@ document.querySelector("[data-owner-filter]").addEventListener("change", renderQ
 
 async function initialize() {
   const account = await getAccount().catch(() => null);
-  if (!account) { location.replace(`/signin/?return=${encodeURIComponent("/owner/")}`); return; }
+  if (!account) { location.replace(`/signin/?return=${encodeURIComponent("/owner/" + location.hash)}`); return; }
   const capabilities = await getAccountCapabilities().catch(() => ({ owner: false }));
   if (!capabilities.owner) { sessionStorage.setItem("bloom-dashboard-notice", "Owner access is required."); location.replace("/dashboard/"); return; }
   userId = account.user.id;
+  const followAddress = () => {
+    const active = location.hash.slice(1);
+    const view = panels.some(panel => panel.dataset.ownerPanel === active) ? active : "overview";
+    setView(view, false);
+  };
+  if (location.hash) followAddress();
+  window.addEventListener("hashchange", followAddress);
+  checkReplayOwner().catch(() => false).then(available => {
+    replayTab.hidden = !available;
+    if (available && location.hash === "#replay-access") followAddress();
+  });
   const retryQueue = async () => { try { await loadQueue(); } catch { for (const target of document.querySelectorAll('[data-owner-recent-list], [data-owner-ticket-list]')) retryState(target, 'The support queue could not be loaded.', retryQueue); } };
   await retryQueue();
   pollTimer = setInterval(async () => { if (!document.hidden) { try { await loadQueue(); await refreshOpenTicket(); } catch {} } }, 12_000);

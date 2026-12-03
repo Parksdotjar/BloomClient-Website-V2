@@ -67,7 +67,7 @@
  .site-header[data-menu-ready] .header-inner { min-height:80px; padding-block:28px; }
  .navigation-toggle { top:18px; right:12px; }
  .site-header[data-menu-ready] [data-account-control] { top:20px; right:72px; }
- .site-header[data-menu-ready] .account-menu { right:-60px; }
+ .site-header[data-menu-ready] .account-menu { right:0; }
  .site-header[data-menu-ready] .account-trigger-label { display:none; }
  .site-header[data-menu-ready] .header-location { display:none; }
  .site-header[data-menu-ready] nav[aria-label="Primary navigation"] { top:70px; right:12px; width:240px; max-width:calc(100% - 24px); padding:18px 24px; }

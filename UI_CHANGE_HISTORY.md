@@ -1,12 +1,74 @@
 # Bloom Client Website UI History
 
+## December 2, 2026 — Hover exit and Community action labels
+
+On December 2 Parks reported a single flash as the black button fill retracted and blank Discord buttons on the first Community visit. The primary action now keeps one painted background throughout the exit, and Community actions have readable labels before interaction. Confirmed a monotonic exit in 31 rendered frames in the shared preview and verified all three Community controls on fresh desktop and mobile loads. All 86 tests and the Vite build passed. Available in the local preview pending review.
+
+## December 2, 2026 — Rounded interactions and page coverage
+
+Parks flagged the text chevron in the launcher project picker, requested rounded corners in the page transition and a circular download hover, and reported white pixels on the black button corners. Replaced text arrows with stroke icons, flattened the settled dark button face, and synchronized rounding with page scale in native and fallback navigation. Restored missing destinations to the fallback. Corrected cascade order across Vite entries, sign-in provider recovery and remaining controls in the changelog, account, support and Replay pages. Parks's follow-up screenshot exposed a one-pixel pale line during expansion. Switched to one opaque background for the button and checked the covered perimeter in 168 Edge frames across four display-scale and zoom settings. The mobile account menu also now fits the viewport. Verified locally with real browser captures in review-20261202-2200. Publication awaits Parks’s review.
+
+## December 2, 2026 — Site-wide local redesign
+
+Parks approved three concepts and retired the technical framing, hatching, edge labels and cut-corner direction. Implemented local website presentation across marketing, accounts, support, Replay and connection pages. Review images and checks are in review-20261202-2150. Publication requires separate approval after screenshot review.
+
+## November 25, 2026 — Catalog screenshot hover
+
+Delight Client and Delight Studio screenshots zoom to 106% on hover or keyboard focus and return to their original size after exit. The card, gradient, title, description, and action stay in place. Touch and reduced-motion checks remain still.
+
+All 86 tests and the build passed. Verified both cards locally and on delightproductions.org. Published the catalog stylesheet and updated its homepage reference. Rollback copy is at `/opt/bloom-backups/catalog-hover.EfLLKSNI/index.html.before`.
+
+## November 24, 2026 — Replay edge labels
+
+Replay uses the dashboard’s bold, faded vertical lettering in both outer margins. Studio reads “Replay Studio” across its tabs. The library, channels and tutorial pages read “Replay.” Labels follow the site’s existing wide-screen breakpoint.
+
+## November 24, 2026 — Transitions into Replay Studio
+
+The account menu opens `/replay/studio/` as a separate page. The library, channel and account dashboard can now use the shared page transition into Studio. Studio tabs still switch in place. Existing `/replay/home/#studio` bookmarks retain their section and sign-in return address.
+
+The Replay shell loads the transition setup after its stylesheets. The compatibility animation keeps the outgoing page’s linked stylesheets so they can load under Replay’s content security policy. Reduced motion opens Studio immediately.
+
+Verified the live account-menu transition from Dashboard, the tutorial library and a channel page in fresh Chromium sessions with isolated account data. The native animation and compatibility animation both played, and reduced-motion navigation skipped both. All 86 tests passed.
+
+## November 24, 2026 — Replay Studio dashboard
+
+Replay Studio uses the Delight account dashboard’s sidebar, active marker, section dividers, settings rows and cut-corner controls. Overview shows the signed-in channel and its publishing access. Content, Customize and Upload open in the same workspace. Customize previews the channel’s banner and avatar, and the owner’s publishing section links to creator invitations.
+
+Deployed to delightproductions.org. The public Replay page and its ten bundled assets matched the production build. At 1360px and 390px the Overview sections and rows matched the account dashboard’s dimensions. At 320px descriptions wrapped without horizontal overflow. Browser checks exercised the deployed interface with isolated account data, and all 85 repository tests passed.
+
+## November 24, 2026 — Replay profile banner and navigation
+
+The avatar, display name and handle sit over the banner’s lower-left corner on desktop and mobile. The same banner layout appears in Studio’s channel preview. A circular vignette starts at 65% black in the corner and fades uniformly to transparent. Its position and size are independent of the channel name.
+
+The account dropdown holds Tutorial library and Replay Studio. Open Customize in Studio to edit the channel. The Replay wing and wordmark also open the feed. Removed the persistent three-link bar and the duplicate Studio shortcut from channel options.
+
+## Delight Replay tutorial workspace
+
+The Replay feed and channel pages at `/replay/@handle/` are available to every signed-in account. Desktop channel headers pair the banner with an avatar and identity panel across a vertical divider. The two stack on phones. The channel menu holds sharing and the channel owner's Studio shortcut.
+
+The account menu opens Dashboard, Replay Studio, and Replay profile. Studio groups channel customization, drafts and uploads in one workspace and previews changes using the channel's own layout. Uploads are in limited beta. Parks manages invitations in the owner dashboard after signing in with the bound Google account.
+
+Deployed to delightproductions.org on November 24, 2026. All 85 website tests and the production build passed. The deployed API image passed eight isolated permission and OAuth tests. Production rejected anonymous grant and upload requests, and the Google sign-in flow opened with the Delight callback. The public Replay files match the build, and the old Bloom links redirect to the matching Delight page. The website rollback is in `/opt/bloom-backups/replay-web-20261124-104035-dqkfgX`. The API rollback image is `bloom-minecraft-api:before-replay-studio-3rcx8pww`.
+
+The live Parks profile and Studio customization loaded in the existing browser session. The owner upload gate required a new Google sign-in. Google reached account selection, and the sign-in window expired before a selection was made. Opening Owner dashboard → Replay uploads starts a fresh check. Replay and Owner page responses now revalidate cached shells on navigation.
+
+## November 22, 2026 — Project catalog and account row
+
+- Made the homepage account row one Dashboard link and removed the project screenshot blur and hover zoom.
+- Matched Downloads and Account to the other hamburger links' cube flip on the homepage and Downloads page.
+- Published the reviewed homepage and Downloads changes to delightproductions.org. All 75 tests and the build passed. Live Chromium checks confirmed that both images stay sharp at 390px, the account heading opens the Dashboard flow on tap, and Downloads and Account flip on hover on both updated pages. Rollback files are in `/opt/bloom-backups/delight-catalog-20261123-032945`.
+
+## November 22, 2026 — Current Delight launcher screenshot
+
+- Updated the screenshot shared by the Delight Client catalog card and product hero with Parks's real capture of the redesigned Home screen.
+
 ## November 17, 2026 — Delight Client rebrand
 
 - Parks requested a rename to Delight Client because an unrelated hacked Minecraft client uses the former Bloom Client name. The top-of-Home notice explains that there is no affiliation and that cheating is outside this project's intent.
 - Use the supplied wing logo for Home, shared branding, favicon and share preview. Updated page titles, metadata, account/support messages and legal-page name references. Static Home outlines now derive from the wing rather than the obsolete flower masks.
 - Preserved functional links, existing domain, published installer filenames, persistence, API contracts, transitions, native applications and historical published content. The original launcher screenshot remains authentic.
 - Requested name/logo are explicit user direction; notice placement and styling are implemented for review, not recorded as visual approval.
-- Verification: 75 website tests and the isolated content API test pass; both website builds pass. Reviewed desktop and 390px/320px layouts, the portfolio Apps filter, and the 1200×630 share image. Parks authorized publishing both websites to their existing domains through GitHub on November 17, 2026.
+- Verification: 75 website tests and the isolated content API test pass; both website builds pass. Reviewed desktop and 390px/320px layouts, the portfolio Apps filter, and the 1200×630 share image. Published November 17, 2026: GitHub main commit `92d3d06` follows the verified production-source baseline `61b936b`. All 52 new static files were verified on the VPS; 59 existing Admin files were preserved. Rollback: `/opt/bloom-backups/delight-rebrand-20261117-185112`. Live Home and portfolio checks confirm the name, notice and original supplied logo. Account and ticket endpoints retain their anonymous 401 guards; the changelog endpoint returns 200.
 
 ## November 10, 2026 — Subtle account stack motion and flush profile photo
 
@@ -546,3 +608,24 @@
 - Previews load near the viewport, honor reduced motion, and have independent Reset controls. These implementation details have not yet received visual approval.
 
 - Deployed the homepage and additive preview assets to bloomclient.org. Backup: `/opt/bloom-backups/homepage-snippets-20261023-160320`. Live desktop/mobile browser checks covered the five workflows, Reset, account-storage isolation, and blocked external networking. Admin, changelog, dashboard, and hero-image hashes remained unchanged.
+November 22, 2026 — Added the Productions catalog and project picker. Moved the client presentation into the project hierarchy and added Studio overview, workflow, and platform downloads using actual editor screenshots.
+
+- Productions catalog reference: two side-by-side project panels with centered branding and smooth image-only hover feedback. Stack the panels on phones.
+
+Studio presentation correction: replaced the track capture with a layer-mode Earthrise edit, made Workspace, Motion, Color and Downloads directly accessible, and exposed the shared account dashboard from the Productions catalog.
+
+2026-11-27 — The local rail menu now anchors Status, Switch account and Link website account to aligned flyouts. Unique sibling keys prevent duplicated rows after switching. Native player settings normalize Minecraft UUIDs. The launcher issues single-use eight-digit codes valid for five minutes, with authenticated and rate-limited redemption. The dedicated /link-player/ page supports typing, grouped paste, leading zeros and reduced motion, and is reachable from Connections and the rail. Four isolated browser account switches, flyout alignment, web sign-in gate and simulated successful submission passed. Social tests cover actual API redemption using test identities. Live OAuth and public rollout remain pending.
+
+2026-11-27 — Parks's local Connections screenshot shows Microsoft connected and a Minecraft player linked. Gave linked-player rows two columns so the username has space and Unlink stays compact.
+
+2026-11-27 — Local preview centers connection flows with Delight artwork and cut-corner actions. Minecraft link entry uses neutral dark gray slots (#1e1e1e). Website build, 86 tests and desktop/mobile route and simulated response checks passed.
+
+2026-11-27 — Parks requested a full-width Link player action with a smaller Connections text link underneath. Verified the button matches the slot width at desktop and phone sizes in the local preview.
+
+2026-11-27 — Parks revised Link player to half the code-slot row width, centered above Connections. Verified desktop and mobile measurements in local preview.
+
+2026-11-27 — Confirmed player linking now offers a white Back to launcher button using the registered delight://launcher scheme and a Back to dashboard text link. The launcher checks authenticated player link status when the panel opens or regains focus, and every four seconds while a code is displayed. Backend and isolated browser checks cover pending-to-linked. Windows delegates the URI to the installed app.
+
+2026-11-27 — Confirmed production rejected explicit Microsoft linking as untrusted twice. Enabled Microsoft as a trusted provider for authenticated linking while retaining disabled implicit merging. Dashboard handles callback errors and confirms persisted connections. Regressed with a personal Microsoft fixture without email verification and a rejected second owner. All 87 website tests passed. Deployed and verified the production module and dashboard bundle. Parks must retry Microsoft Connect.
+
+2026-11-29 — Use Delight Launcher throughout public website copy. Deployed the naming update, removed the superseded rebrand notice, refreshed the share image, and updated historical changelog presentation while retaining the stored releases. Preserved existing URLs and unrelated live edits. Verified eight public routes and all 17 rendered releases. Website build and 87 tests passed. Production backup: /opt/delight-launcher-brand-pwtdkd2m.

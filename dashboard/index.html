@@ -4,15 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c0c0c" />
-    <meta name="description" content="Manage your Delight Client account and connected sign-in providers." />
+    <meta name="description" content="Manage your Delight Launcher account and connected sign-in providers." />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://accounts.google.com https://github.com; frame-ancestors 'none'" />
     <link rel="icon" href="/delight-logo.png" type="image/png" />
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/editors-discord-connection.css" />
+    <script defer src="/editors-discord-connection.js?v=2"></script>
     <script type="module" src="/src/ui.js"></script>
     <script type="module" src="/src/account-header.js"></script>
     <script type="module" src="/src/dashboard.js"></script>
-    <title>Dashboard — Delight Client</title>
+    <title>Dashboard — Delight Productions</title>
   </head>
   <body class="dashboard-body">
     <div class="page-edge-labels" data-edge-size="medium" aria-hidden="true" inert>
@@ -22,7 +24,7 @@
     <a class="skip-link" href="#dashboard-main">Skip to dashboard</a>
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="/" aria-label="Delight Client home"><img src="/delight-logo.png" alt="" width="44" height="44" /><span>Home</span></a><span class="header-location">Account</span>
+        <a class="brand" href="/" aria-label="Delight Launcher home"><img src="/delight-logo.png" alt="" width="44" height="44" /><span>Home</span></a><span class="header-location">Account</span>
         <div class="header-auth" data-account-control><a class="header-signin" href="/signin/">Sign in</a></div>
         <nav aria-label="Primary navigation">
           <a href="/" aria-label="Home"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Home</span><span>Home</span></span></span></a>
@@ -79,7 +81,17 @@
 
         <section data-dashboard-view="connections" hidden aria-labelledby="connections-title">
           <header class="dashboard-heading"><h1 id="connections-title" tabindex="-1">Connections</h1></header>
-          <section class="dashboard-section" aria-labelledby="signin-methods-title"><header><div><h2 id="signin-methods-title">Sign-in methods</h2><p>Providers are linked only when you connect them here.</p></div></header><div class="connection-list" data-connection-list></div></section>
+          <section class="dashboard-section"><header><div><h2>Minecraft players</h2><p>Connect a player using a code from the launcher.</p></div></header>
+              <div data-player-list></div><a href="/link-player/">Link a Minecraft player</a><p data-player-status role="status"></p></section>
+            <section class="dashboard-section" aria-labelledby="signin-methods-title"><header><div><h2 id="signin-methods-title">Sign-in methods</h2><p>Providers are linked only when you connect them here.</p></div></header><div class="connection-list" data-connection-list></div>
+            <div class="editors-discord-connection" data-editors-connection hidden>
+              <div class="connection-row">
+                <span class="provider-mark" aria-hidden="true"><img src="/discord-mark.svg" alt="" /></span>
+                <div><strong>Delight: Editors</strong><span data-editors-connection-name></span></div>
+                <button type="button" data-editors-connection-manage>Manage</button>
+              </div>
+            </div>
+          </section>
           <div class="connection-help">
             <div class="connection-help-popover" data-connection-help-popover hidden><p>Your account always needs one sign-in method. Connecting another provider does not share its password or grant access to unrelated provider data.</p></div>
             <button type="button" data-connection-help aria-expanded="false" aria-label="About connected accounts"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button>

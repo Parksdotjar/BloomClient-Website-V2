@@ -1,3 +1,4 @@
+import { Check, createElement } from "lucide";
 import { authClient, getAccount, getSavedAccounts, safeAvatar } from "./auth-client.js";
 
 const params = new URLSearchParams(location.search);
@@ -31,8 +32,7 @@ function renderAccount(entry, selected) {
   const email = document.createElement("small");
   email.textContent = entry.user.email || "";
   copy.append(name, email);
-  const marker = document.createElement("i");
-  marker.setAttribute("aria-hidden", "true");
+  const marker = createElement(Check, { class: "selection-check", "aria-hidden": "true", focusable: "false" });
   button.append(copy, marker);
   button.setAttribute("aria-pressed", String(selected));
   button.addEventListener("click", async () => {
@@ -50,11 +50,20 @@ function renderAccount(entry, selected) {
   return button;
 }
 
+function showOutcome(title, message) {
+  document.querySelector("#connect-title").textContent = title;
+  document.querySelector(".connect-intro").textContent = message;
+  document.querySelector(".connect-permission").hidden = accounts.hidden = true;
+  approve.hidden = cancel.hidden = true;
+  document.querySelector("[data-recovery]").hidden = false;
+  status.textContent = "";
+}
+
 async function initialize() {
   if (!challenge || !state || (port !== null && (!Number.isInteger(port) || port < 1024 || port > 65535))) {
     approve.disabled = true;
     cancel.disabled = true;
-    status.textContent = "This connection request is invalid. Return to Delight Client and try again.";
+    showOutcome("Connection request unavailable", "Open a new connection request from Delight Launcher.");
     return;
   }
   const account = await getAccount().catch(() => null);
@@ -104,16 +113,16 @@ cancel.addEventListener("click", async () => {
     return;
   }
   try {
-    await fetch("/v1/social/native/cancel", {
+    const response = await fetch("/v1/social/native/cancel", {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ challenge, state }),
     });
-    status.textContent = "Connection cancelled. You can close this tab.";
-    cancel.textContent = "Cancelled";
+    if (!response.ok) throw new Error("Cancellation failed");
+    showOutcome("Connection cancelled", "You can return to Delight Launcher.");
   } catch {
-    status.textContent = "Return to Delight Client and cancel the connection there.";
+    status.textContent = "Return to Delight Launcher and cancel the connection there.";
     cancel.disabled = false;
   }
 });

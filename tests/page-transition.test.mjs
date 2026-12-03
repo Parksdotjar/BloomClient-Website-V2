@@ -12,11 +12,9 @@ function app({ native = false, reduced = false, popover = true, packet, autoPain
   const paint = () => paints.splice(0).forEach(callback => callback(0));
   const topLayer = [];
   const firstPaints = [];
-  const firstColors = [];
   if (popover) win.HTMLElement.prototype.showPopover = function() {
     this.setAttribute('data-top-layer-test', ''); topLayer.push(this);
-    firstPaints.push({ picture: this.querySelector('iframe')?.contentDocument?.body?.textContent, blue: !!this.querySelector('[data-transition-backdrop]'), labels: this.querySelector('[data-transition-art]')?.shadowRoot.querySelectorAll('text').length });
-    firstColors.push(this.querySelector('[data-transition-backdrop]')?.style.backgroundColor);
+    firstPaints.push({ picture: this.querySelector('iframe')?.contentDocument?.body?.textContent, surround: !!this.querySelector('[data-transition-backdrop]') });
   };
   win.matchMedia = () => ({ matches: reduced, addEventListener() {} });
   if (native) { win.CSSViewTransitionRule = function() {}; win.onpageswap = null; }
@@ -35,7 +33,7 @@ function app({ native = false, reduced = false, popover = true, packet, autoPain
   const advance = ms => { now += ms; for (const [id, timer] of timers) if (timer.at <= now) { timers.delete(id); timer.callback(); } };
   if (packet) win.sessionStorage.setItem(key, JSON.stringify(packet));
   win.eval(source);
-  return { dom, win, doc: win.document, animations, advance, paint, topLayer, firstPaints, firstColors };
+  return { dom, win, doc: win.document, animations, advance, paint, topLayer, firstPaints };
 }
 
 test('page accent is stable by route, including index URLs and reduced motion', () => {
@@ -47,58 +45,73 @@ test('page accent is stable by route, including index URLs and reduced motion', 
   }
 });
 
-test('accent handoff starts with the old color and tints the same opaque surface only during crossfade', async () => {
+test('rounding and scaling share an easing curve and stay rounded throughout the handoff', async () => {
   const outgoing = app({ url: 'https://bloomclient.org/community/' });
   void outgoing.win.bloomNavigate('/team/');
+  const [scale, mask] = outgoing.animations;
+  assert.deepEqual(mask.frames.map(frame => frame.transform).join(), scale.frames.map(frame => frame.transform).join());
+  assert.equal(mask.frames[0].borderRadius, '0px');
+  assert.equal(mask.frames[1].borderRadius, '28px');
+  assert.equal(mask.options.duration, scale.options.duration);
+  assert.equal(mask.options.easing, scale.options.easing);
   const packet = JSON.parse(outgoing.win.sessionStorage.getItem(key));
-  assert.equal(packet.accent, '#a64e58');
   const incoming = app({ url: packet.to, packet, autoPaint: false });
   const surface = incoming.doc.querySelector('[data-transition-backdrop]');
-  const artwork = surface.querySelector('[data-transition-art]');
-  assert.deepEqual(incoming.firstColors, outgoing.firstColors, 'never flash the destination color or default blue on arrival');
-  assert.equal(surface.style.backgroundColor, 'rgb(166, 78, 88)');
+  assert.equal(surface.style.borderRadius, mask.frames[1].borderRadius);
+  assert.equal(surface.style.transform, mask.frames[1].transform);
   await flush();
-  assert.equal(incoming.doc.documentElement.dataset.bloomNavigation, 'priming');
-  assert.equal(incoming.animations.length, 0, 'keep the old color through loading and priming');
   incoming.paint(); await flush(); incoming.paint(); await flush();
   assert.equal(incoming.doc.documentElement.dataset.bloomNavigation, 'crossfading');
-  const tint = incoming.animations.find(a => a.frames[0].backgroundColor);
-  assert.equal(tint.element, surface);
-  assert.equal(tint.frames[0].backgroundColor, '#a64e58');
-  assert.equal(tint.frames[1].backgroundColor, '#7053a5');
-  assert.equal(tint.options.duration, incoming.animations[0].options.duration);
-  assert.equal(tint.options.easing, 'linear');
-  assert.equal(surface.querySelector('[data-transition-art]'), artwork);
-  assert.equal(incoming.topLayer.length, 1, 'never reopen the stage to change its color');
-  assert.equal(surface.style.opacity, '', 'tint must not uncover the document behind the surround');
   incoming.animations[0].complete(); await flush();
-  assert.equal(incoming.doc.documentElement.dataset.bloomNavigation, 'crossfading');
-  tint.complete(); await flush();
-  assert.equal(incoming.doc.documentElement.dataset.bloomNavigation, 'entering');
-  assert.equal(surface.style.backgroundColor, 'rgb(112, 83, 165)');
-  assert.equal(surface.querySelector('[data-transition-art]'), artwork);
+  const restore = incoming.animations.find(animation => animation.element === surface);
+  assert.equal(restore.frames[0].borderRadius, '28px');
+  assert.equal(restore.frames[1].borderRadius, '0px');
+  assert.equal(restore.frames[1].transform, 'scale(1)');
+  assert.equal(incoming.topLayer.length, 1);
   incoming.doc.dispatchEvent(new incoming.win.KeyboardEvent('keydown', { key: 'Escape' }));
   outgoing.doc.dispatchEvent(new outgoing.win.KeyboardEvent('keydown', { key: 'Escape' }));
   await flush(); incoming.dom.window.close(); outgoing.dom.window.close();
 });
 
-test('native snapshots receive the same source/destination accents and clean up only transition tokens', async () => {
-  const outgoing = app({ native: true, url: 'https://bloomclient.org/tickets/' });
-  const swap = new outgoing.win.Event('pageswap'); swap.viewTransition = {};
-  outgoing.win.dispatchEvent(swap);
-  const incoming = app({ native: true, url: 'https://bloomclient.org/changelog/' });
-  incoming.win.sessionStorage.setItem('bloom-navigation-art-v1', outgoing.win.sessionStorage.getItem('bloom-navigation-art-v1'));
-  let finish;
-  const reveal = new incoming.win.Event('pagereveal'); reveal.viewTransition = { finished: new Promise(resolve => { finish = resolve; }) };
-  incoming.win.dispatchEvent(reveal);
-  const style = incoming.doc.documentElement.style;
-  assert.equal(style.getPropertyValue('--bloom-transition-from'), '#936125');
-  assert.equal(style.getPropertyValue('--bloom-transition-to'), '#28765e');
-  finish(); await flush();
-  assert.equal(style.getPropertyValue('--bloom-transition-from'), '');
-  assert.equal(style.getPropertyValue('--bloom-transition-to'), '');
-  assert.equal(style.getPropertyValue('--page-accent'), '#28765e');
-  outgoing.dom.window.close(); incoming.dom.window.close();
+test('entering Replay Studio uses the document transition and preserves CSP-compatible picture styles', () => {
+  for (const path of ['/dashboard/', '/replay/home/', '/replay/@parks/']) {
+    const { win, doc, dom } = app({ url: 'https://delightproductions.org' + path });
+    const stylesheet = doc.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = '/assets/shell.css';
+    Object.defineProperty(stylesheet, 'sheet', { value: { cssRules: [] } });
+    doc.head.append(stylesheet);
+    doc.body.style.opacity = '1';
+    const link = doc.querySelector('#next');
+    link.href = '/replay/studio/';
+    const event = new win.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    link.dispatchEvent(event);
+    assert.equal(event.defaultPrevented, true);
+    const packet = JSON.parse(win.sessionStorage.getItem(key));
+    assert.equal(packet.to, link.href);
+    const picture = new win.DOMParser().parseFromString(packet.html, 'text/html');
+    assert.equal(picture.querySelector('link[rel="stylesheet"][blocking="render"]').href, stylesheet.href);
+    assert.equal(picture.querySelector('style, [style]'), null);
+    doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
+    dom.window.close();
+  }
+  const { win, doc, dom } = app({ url: 'https://delightproductions.org/replay/studio/' });
+  doc.querySelector('#next').href = '#customize';
+  const event = new win.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+  doc.querySelector('#next').dispatchEvent(event);
+  assert.equal(event.defaultPrevented, false);
+  assert.equal(win.sessionStorage.getItem(key), null);
+  dom.window.close();
+});
+
+test('additional product and connection destinations use the fallback transition', () => {
+  for (const path of ['/downloads/', '/link-player/', '/discord/verify/', '/projects/delight-studio/motion/', '/projects/delight-studio/color/']) {
+    const { win, doc, dom } = app();
+    void win.bloomNavigate(path);
+    assert.equal(JSON.parse(win.sessionStorage.getItem(key)).to, 'https://bloomclient.org' + path);
+    doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
+    dom.window.close();
+  }
 });
 test('compatibility path stores a short-lived script-free outgoing picture before scaling', () => {
   const { dom, win, doc, animations } = app();
@@ -158,16 +171,16 @@ test('stale or mismatched handoffs never hide a directly loaded page', () => {
   }
 });
 
-test('picture and blue surround share one atomic top-layer stage throughout crossfade', async () => {
+test('picture and neutral surround share one atomic top-layer stage throughout crossfade', async () => {
   for (const [width, height, contentWidth] of [[1280, 720, 1265], [390, 844, 375]]) {
     const fixture = app({ autoPaint: false, packet: { id: 'edges', to: 'https://bloomclient.org/', at: Date.now(), html: '<p>Old page</p>', x: 0, y: 0, width, height, contentWidth } });
     const layer = fixture.doc.querySelector('[data-transition-layer]');
     const surround = fixture.doc.querySelector('[data-transition-backdrop]');
     const stage = fixture.doc.querySelector('[data-transition-stage]');
     assert.deepEqual(fixture.topLayer, [stage], 'one scene must be shown, never independently painted popovers');
-    assert.deepEqual(fixture.firstPaints, [{ picture: 'Old page', blue: true, labels: 4 }], 'picture, blue and vector artwork exist before the first visible paint');
+    assert.deepEqual(fixture.firstPaints, [{ picture: 'Old page', surround: true }], 'picture and rounded surround exist before the first visible paint');
     assert.deepEqual([...stage.children], [layer, surround]);
-    assert.ok(Number(surround.style.zIndex) > Number(layer.style.zIndex), 'blue margins always own the outer edges');
+    assert.ok(Number(surround.style.zIndex) > Number(layer.style.zIndex), 'surround always own the outer edges');
     assert.equal(layer.style.width, `${width}px`);
     assert.equal(layer.style.height, `${height}px`);
     const bounds = layer.style.clipPath.match(/[\d.]+/g).map(Number);
@@ -176,7 +189,7 @@ test('picture and blue surround share one atomic top-layer stage throughout cros
     await flush(); fixture.paint(); await flush(); fixture.paint(); await flush();
     assert.equal(fixture.doc.documentElement.dataset.bloomNavigation, 'crossfading');
     assert.deepEqual(fixture.topLayer, [stage], 'starting the fade must not reopen, reorder or replace the stage');
-    assert.equal(fixture.animations[0].element, layer, 'fade the pre-promoted surface, not the iframe or blue margin');
+    assert.equal(fixture.animations[0].element, layer, 'fade the pre-promoted surface, not the iframe or the surrounding mask');
     assert.equal(layer.style.willChange, 'opacity');
     assert.equal(layer.querySelector('iframe').style.willChange, '');
     fixture.doc.dispatchEvent(new fixture.win.KeyboardEvent('keydown', { key: 'Escape' }));
@@ -192,9 +205,7 @@ test('slow navigation retains its handoff instead of timing out halfway', async 
   assert.ok(app.animations.every(animation => animation.options.duration === 850));
   assert.equal(app.doc.documentElement.dataset.bloomNavigation, 'holding');
   assert.equal(app.animations[0].cancelled, false, 'keep the same compositor frame during the hold');
-  const art = app.doc.documentElement.style.getPropertyValue('--bloom-transition-art');
   app.advance(150); await flush();
-  assert.equal(app.doc.documentElement.style.getPropertyValue('--bloom-transition-art'), art);
   assert.equal(app.animations[0].cancelled, false);
   app.advance(104); await flush();
   assert.equal(app.doc.documentElement.dataset.bloomNavigation, 'holding');
@@ -207,64 +218,12 @@ test('slow navigation retains its handoff instead of timing out halfway', async 
   assert.equal(app.doc.documentElement.dataset.bloomNavigation, undefined);
   assert.equal(app.win.sessionStorage.getItem(key), null);
   assert.equal(app.animations[0].cancelled, true);
-  assert.equal(app.doc.documentElement.style.getPropertyValue('--bloom-transition-art'), '');
   app.dom.window.close();
 });
 
-test('backdrop varies between navigations but stays identical across a document handoff', async () => {
-  const outgoing = app();
-  void outgoing.win.bloomNavigate('/dashboard/');
-  const packet = JSON.parse(outgoing.win.sessionStorage.getItem(key));
-  const art = outgoing.doc.documentElement.style.getPropertyValue('--bloom-transition-art');
-  assert.match(art, /data:image\/svg\+xml/);
-  assert.match(outgoing.doc.documentElement.style.getPropertyValue('--bloom-transition-art-reveal'), /animate/);
-  const incoming = app({ packet: { ...packet, to: 'https://bloomclient.org/' } });
-  assert.equal(incoming.doc.documentElement.style.getPropertyValue('--bloom-transition-art'), art);
-  const outgoingArt = outgoing.doc.querySelector('[data-transition-art]').shadowRoot;
-  const incomingArt = incoming.doc.querySelector('[data-transition-art]').shadowRoot;
-  for (const selector of ['g[font-family]', 'g[stroke="white"]']) {
-    assert.equal(incomingArt.querySelector(selector).outerHTML, outgoingArt.querySelector(selector).outerHTML, 'text, symbol geometry and styling survive the handoff exactly');
-  }
-  assert.ok(outgoingArt.querySelector('animate'), 'retain the initial patch reveal');
-  assert.equal(incomingArt.querySelector('animate, mask'), null, 'arrival artwork is complete immediately, without an animation timeline or mask');
-  assert.equal(incoming.doc.querySelector('[data-transition-backdrop]').style.backgroundImage, 'none', 'no image decoding can delay artwork at the handoff');
-  assert.equal(incomingArt.querySelector('image, foreignObject, script'), null, 'artwork has no external resources or active content');
-  const artworkMarkup = incomingArt.innerHTML;
-  await flush();
-  assert.equal(incoming.doc.documentElement.dataset.bloomNavigation, 'crossfading');
-  assert.equal(incoming.doc.querySelector('[data-transition-art]').shadowRoot, incomingArt, 'crossfade keeps the same artwork layer');
-  assert.equal(incomingArt.innerHTML, artworkMarkup, 'crossfade must not rewrite or restart artwork');
-  incoming.animations[0].complete(); await flush();
-  assert.equal(incoming.doc.documentElement.dataset.bloomNavigation, 'entering');
-  assert.equal(incoming.doc.querySelector('[data-transition-art]').shadowRoot, incomingArt, 'scale-up keeps the same artwork layer');
-  assert.equal(incomingArt.innerHTML, artworkMarkup);
-  outgoing.doc.dispatchEvent(new outgoing.win.KeyboardEvent('keydown', { key: 'Escape' }));
-  await flush();
-  void outgoing.win.bloomNavigate('/team/');
-  assert.notEqual(outgoing.doc.documentElement.style.getPropertyValue('--bloom-transition-art'), art);
-  outgoing.doc.dispatchEvent(new outgoing.win.KeyboardEvent('keydown', { key: 'Escape' }));
-  incoming.doc.dispatchEvent(new incoming.win.KeyboardEvent('keydown', { key: 'Escape' }));
-  await flush(); outgoing.dom.window.close(); incoming.dom.window.close();
-});
 
-test('native navigation carries the same backdrop and clears it after the transition', async () => {
-  const outgoing = app({ native: true });
-  const swap = new outgoing.win.Event('pageswap');
-  swap.viewTransition = {};
-  outgoing.win.dispatchEvent(swap);
-  const art = outgoing.doc.documentElement.style.getPropertyValue('--bloom-transition-art');
-  const incoming = app({ native: true });
-  incoming.win.sessionStorage.setItem('bloom-navigation-art-v1', outgoing.win.sessionStorage.getItem('bloom-navigation-art-v1'));
-  const reveal = new incoming.win.Event('pagereveal');
-  let finish;
-  reveal.viewTransition = { finished: new Promise(resolve => { finish = resolve; }) };
-  incoming.win.dispatchEvent(reveal);
-  assert.equal(incoming.doc.documentElement.style.getPropertyValue('--bloom-transition-art'), art);
-  assert.equal(incoming.win.sessionStorage.getItem('bloom-navigation-art-v1'), null);
-  finish(); await flush();
-  assert.equal(incoming.doc.documentElement.style.getPropertyValue('--bloom-transition-art'), '');
-  outgoing.dom.window.close(); incoming.dom.window.close();
-});
+
+
 const appFixture = app;
 test('cancelled arrival cannot write stale animation styles or hide the next page', async () => {
   const fixture = app({ packet: { id: 'arrival', to: 'https://bloomclient.org/', at: Date.now(), html: '<p>Old page</p>', x: 0, y: 0 } });

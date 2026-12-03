@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c0c0c">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <link rel="icon" href="/delight-logo.png"><link rel="stylesheet" href="/src/style.css"><link rel="stylesheet" href="/src/tutorials.css">
+  <link rel="stylesheet" href="/src/replay-feed.css"><link rel="stylesheet" href="/src/replay-studio.css">
+  <script type="module" src="/src/ui.js"></script><script type="module" src="/src/account-header.js"></script>
+  <script type="module" src="/src/tutorials.js"></script>
+  <title>Delight Replay — Editing tutorials</title>
+</head>
+<body class="tutorials-body">
+  <div class="page-edge-labels" data-edge-size="medium" aria-hidden="true" inert>
+    <div class="page-edge-rail page-edge-rail--left"><span>Replay</span></div>
+    <div class="page-edge-rail page-edge-rail--right"><span>Replay</span></div>
+  </div>
+  <a class="skip-link" href="#tutorial-content">Skip to tutorials</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/replay/home/" aria-label="Delight Replay tutorial library" title="Open tutorial library"><img src="/delight-logo.png" alt="" width="30" height="22"><span>Delight Replay</span></a>
+        <div class="header-auth" data-account-control><a class="header-signin" href="/signin/">Sign in</a></div>
+        <nav aria-label="Primary navigation">
+          <a href="/" aria-label="Projects"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Projects</span><span>Projects</span></span></span></a>
+          <a href="/dashboard/" aria-label="Account dashboard"><span class="nav-title-window" aria-hidden="true"><span class="nav-title-roll"><span>Account dashboard</span><span>Account dashboard</span></span></span></a>
+        </nav>
+
+      </div>
+    </header>
+
+
+  <main class="tutorial-frame" id="tutorial-content" tabindex="-1">
+    <div class="tutorial-content"><div id="tutorial-view" aria-busy="true"><p>Loading tutorials…</p></div>
+      <p id="tutorial-status" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+    <footer><span>© 2026 Delight Productions</span><div><a href="/privacypolicy/">Privacy</a><a href="/tos/">Terms</a></div></footer>
+  <div class="site-notification" data-site-notification hidden><span></span></div>
+</body></html>

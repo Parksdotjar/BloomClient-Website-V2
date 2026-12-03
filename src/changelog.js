@@ -56,6 +56,18 @@ jump.addEventListener('change', () => { if (jump.value) { history.pushState(null
 window.addEventListener('hashchange', followHash);
 window.addEventListener('popstate', followHash);
 document.addEventListener('bloom:navigation-settled', followHash);
+// Keep the published release records intact while displaying current website terminology.
+function displayRelease(entry) {
+  const copy = text => text
+    .replace("New data folders are named Delight Client. ", "")
+    .replace("**Delight Client rebrand.** Bloom Client is now Delight Client to avoid confusion with an unrelated hacked Minecraft client using the Bloom name.", "**Launcher branding.** This release introduced the Delight name.")
+    .replace(/\b(?:Bloom|Delight) Client\b/g, "Delight Launcher")
+    .replace("client/server environment", "installation environment")
+    .replace("Client settings", "Launcher settings")
+    .replace(/\bClient-wide\b/g, "Launcher-wide")
+    .replace(/\b(the|The|next|a|managed) client\b/g, "$1 launcher");
+  return { ...entry, title: copy(entry.title), markdown: copy(entry.markdown) };
+}
 async function refresh() {
   if (busy || document.hidden) return;
   busy = true; retry.disabled = true; timeline.setAttribute('aria-busy', 'true');
@@ -64,6 +76,7 @@ async function refresh() {
     if (res.status === 304) { if (state.dataset.error) { delete state.dataset.error; applyFilter(); } return; }
     if (!res.ok) throw Error('unavailable');
     const data = await res.json();
+    data.entries = data.entries.map(displayRelease);
     if (data.revision === revision) { if (state.dataset.error) { delete state.dataset.error; applyFilter(); } return; }
     const anchor = articles().find(el => !el.hidden && el.getBoundingClientRect().bottom > 0), before = anchor?.getBoundingClientRect().top;
     const keep = new Set();
