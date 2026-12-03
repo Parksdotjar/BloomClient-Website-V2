@@ -20,6 +20,8 @@ export const pages = {
   '/replay/home/': ['Delight Replay — Editing tutorials', 'Browse editing tutorials and manage your channel in Replay Studio.', true],
   '/replay/studio/': ['Replay Studio — Delight Productions', 'Manage your channel, customize its appearance, and publish editing tutorials.', true],
   '/dashboard/': ['Dashboard — Delight Productions', 'Manage your Delight account, connections, and private support conversations.', true],
+  '/partners/': ['Partners · Delight', 'Explore published partner pages and their cloak collections.'],
+  '/dashboard/partner/': ['Partner Studio · Delight', 'Manage your partner profile, cosmetics, and redemption codes.', true],
   '/owner/': ['Owner dashboard — Delight Productions', 'Manage support tickets and Replay access.', true],
   '/admin-connect/': ['Connect Admin — Delight Launcher', 'Connect the Delight Admin app to your account.', true],
   '/link-player/': ['Link your player — Delight Productions', 'Connect a Minecraft player using a launcher code.', true],

@@ -161,6 +161,17 @@ async function initialize() {
   try { account = await getAccount(); } catch (error) { notify(error.message || "The Delight account service is unavailable.", "error"); return; }
   if (!account) { location.replace(`/signin/?return=${encodeURIComponent('/dashboard/' + location.hash)}`); return; }
   renderIdentity();
+  const toolsLink = document.querySelector("[data-partner-tools]");
+  const refreshPartnerTools = async () => {
+    try {
+      const response = await fetch("/v1/partner/session", { credentials:"same-origin", cache:"no-store" });
+      if (!response.ok) { toolsLink.hidden=true; return; }
+      const session=await response.json();
+      toolsLink.hidden=session.accountId!==account.user.id || !(session.canOpenStudio || session.players?.some(player=>player.canOpenStudio));
+    } catch { toolsLink.hidden=true; }
+  };
+  void refreshPartnerTools();
+  window.addEventListener("focus",refreshPartnerTools);
   initializeDashboardTickets({ notify, userId: account.user.id });
   const params = new URLSearchParams(location.search);
   const provider = params.get("linkProvider");
