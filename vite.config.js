@@ -48,10 +48,12 @@ export default defineConfig({
   }],
   server: {
     proxy: {
+      "/v1/partner": process.env.DELIGHT_LOCAL_COSMETICS_ORIGIN || "http://127.0.0.1:8110",
+      "/v1/capes": process.env.DELIGHT_LOCAL_COSMETICS_ORIGIN || "http://127.0.0.1:8110",
       "/v1/replay": "http://127.0.0.1:8110",
       "/v1/content": "http://127.0.0.1:8110",
-      "/api": process.env.DELIGHT_LOCAL_PLAYER_PREVIEW ? "https://127.0.0.1:19194" : "http://127.0.0.1:8110",
-      "/v1/account": process.env.DELIGHT_LOCAL_PLAYER_PREVIEW ? "https://127.0.0.1:19194" : "http://127.0.0.1:8110",
+      "/api": process.env.DELIGHT_LOCAL_COSMETICS_ORIGIN || (process.env.DELIGHT_LOCAL_PLAYER_PREVIEW ? "https://127.0.0.1:19194" : "http://127.0.0.1:8110"),
+      "/v1/account": process.env.DELIGHT_LOCAL_COSMETICS_ORIGIN || (process.env.DELIGHT_LOCAL_PLAYER_PREVIEW ? "https://127.0.0.1:19194" : "http://127.0.0.1:8110"),
       "/v1/tickets": "http://127.0.0.1:8110",
       "/v1/owner": "http://127.0.0.1:8110",
       "/v1/social": process.env.DELIGHT_LOCAL_PLAYER_PREVIEW ? "https://127.0.0.1:19194" : "http://127.0.0.1:8110",
@@ -63,6 +65,8 @@ export default defineConfig({
     assetsInlineLimit: 0,
     rollupOptions: {
       input: {
+        partners: resolve(__dirname, "partners/index.html"),
+        partnerAccount: resolve(__dirname, "dashboard/partner/index.html"),
         linkPlayer: resolve(__dirname, "link-player/index.html"),
         adminConnect: resolve(__dirname, "admin-connect/index.html"),
         home: resolve(__dirname, "index.html"),

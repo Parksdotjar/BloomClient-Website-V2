@@ -79,6 +79,9 @@ export function createContentApi({
       .filter(Boolean),
   );
   const owner = (id) => owners.has(id);
+  const cosmeticReviewers = new Set([env.BLOOM_CONTENT_OWNER_USER_IDS, env.DELIGHT_COSMETIC_REVIEWER_IDS]
+    .filter(Boolean).join(",").split(",").map(id => id.trim()).filter(Boolean));
+  const mayConnectAdmin = id => owner(id) || cosmeticReviewers.has(id);
   const revision = () =>
     db.prepare("SELECT revision FROM content_state WHERE id=1").get().revision;
   const clients = new Set();
@@ -117,7 +120,7 @@ export function createContentApi({
         "INSERT INTO content_audit(entry,action,author,created) VALUES(?,?,?,?)",
       )
       .run(id, action, user, Date.now());
-  const authenticate = async (req, mutation = false) => {
+  const authenticate = async (req, mutation = false, capability) => {
     const token = req.headers.authorization?.match(
       /^Bearer ([A-Za-z0-9_-]{43})$/,
     )?.[1];
@@ -136,7 +139,11 @@ export function createContentApi({
       )?.user.id;
     }
     if (!user) fail(401, "Sign in required");
-    if (!owner(user)) fail(403, "Publishing is restricted to the Delight Client owner");
+    if (capability === "cosmetic-review") {
+      if (!cosmeticReviewers.has(user)) fail(403, "Cosmetic reviewer access required");
+    } else if (capability === "admin-session") {
+      if (!mayConnectAdmin(user)) fail(403, "Admin access required");
+    } else if (!owner(user)) fail(403, "Publishing is restricted to the Delight Client owner");
     return user;
   };
   return {
@@ -246,7 +253,7 @@ export function createContentApi({
           return true;
         }
         if (path === "/v1/content/native/approve" && method === "POST") {
-          const user = await authenticate(req, true),
+          const user = await authenticate(req, true, "admin-session"),
             b = await body(req);
           if (
             db
@@ -273,7 +280,7 @@ export function createContentApi({
             json(res, 202, { pending: true });
             return true;
           }
-          if (!owner(grant.user_id)) fail(403, "Owner required");
+          if (!mayConnectAdmin(grant.user_id)) fail(403, "Admin access required");
           const token = randomBytes(32).toString("base64url");
           transaction(() => {
             db.prepare("DELETE FROM content_grants WHERE id=?").run(grant.id);
@@ -309,7 +316,8 @@ export function createContentApi({
           res.end(media.bytes);
           return true;
         }
-        const user = await authenticate(req, !["GET", "HEAD"].includes(method));
+        const sessionRequest = path === "/v1/owner/content/session" && ["GET","DELETE"].includes(method);
+        const user = await authenticate(req, !["GET", "HEAD"].includes(method), sessionRequest ? "admin-session" : undefined);
         if (path === "/v1/owner/content/session") {
           if (method === "DELETE") {
             const token = req.headers.authorization?.slice(7);
@@ -318,7 +326,7 @@ export function createContentApi({
                 hash(token),
               );
           }
-          json(res, 200, { userId: user, siteOrigin });
+          json(res, 200, { userId: user, siteOrigin, capabilities: { manageContent:owner(user), reviewCosmetics:cosmeticReviewers.has(user) } });
           return true;
         }
         if (path === "/v1/owner/content/media" && method === "GET") {

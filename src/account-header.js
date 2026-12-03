@@ -25,8 +25,12 @@ const appendAccountIdentity = (element, user) => {
 const renderSignIn = () => {
   const signIn = document.createElement("a");
   signIn.className = "header-signin";
-  const here = location.pathname + location.search + location.hash;
-  signIn.href = (location.pathname.startsWith("/projects/") || location.pathname.startsWith("/replay/")) ? "/signin/?returnTo=" + encodeURIComponent(here) : "/signin/";
+  const updateDestination = () => {
+    const here = location.pathname + location.search + location.hash;
+    signIn.href = (/^\/(?:projects\/|replay\/|partners\/|@|dashboard\/partner\/)/.test(location.pathname)) ? "/signin/?returnTo=" + encodeURIComponent(here) : "/signin/";
+  };
+  updateDestination();
+  window.addEventListener("delight:partner-location", updateDestination);
   signIn.textContent = "Sign in";
   control.className = "header-auth";
   control.replaceChildren(signIn);

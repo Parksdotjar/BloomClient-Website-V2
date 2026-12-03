@@ -5,7 +5,13 @@ www.bloomclient.org {
 bloomclient.org, delightproductions.org {
   encode zstd gzip
 
-  @account_api path /api/auth/* /v1/account/*
+  @partner_profile path_regexp partner_handle (?i)^/@[a-z0-9][a-z0-9_-]{0,31}/?$
+  handle @partner_profile {
+    root * /opt/bloom-website/dist
+    rewrite * /partners/index.html
+    file_server
+  }
+  @account_api path /api/auth/* /v1/account/* /v1/partners /v1/partners/* /v1/partner/* /v1/capes/equipped /v1/capes/me
   handle @account_api {
     reverse_proxy 127.0.0.1:8110
   }

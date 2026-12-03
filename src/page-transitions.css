@@ -1,6 +1,8 @@
 /* Real document navigation: the browser keeps both viewport snapshots alive.
    No cloned DOM, scroll interception, route replacement or loading overlay. */
-@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
 
 html { scrollbar-gutter: stable; }
 html[data-bloom-navigation] { background: #0c0c0c; overflow: hidden; }
@@ -32,6 +34,5 @@ html[data-bloom-navigation="arriving"] > body { opacity: 0; }
 @keyframes bloom-page-reveal { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
   ::view-transition, ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }

@@ -29,6 +29,10 @@ function projectPicker(current) {
 
 function replayRoute(req, res, next) {
   const url = new URL(req.url, 'http://localhost');
+  if (/^\/@[a-z0-9][a-z0-9_-]{0,31}\/?$/i.test(url.pathname)) {
+    req.url = '/partners/index.html' + url.search;
+    return next();
+  }
   if (url.pathname === '/replay/studio') {
     res.writeHead(308, { Location: '/replay/studio/' + url.search });
     res.end();
@@ -86,6 +90,7 @@ export function projectRoutes() {
       }
       const inClient = path === clientPath || clientSections.some(section => path === '/' + section + '/');
       const inStudio = path.startsWith(studioPath);
+      if (inClient) html = html.replace('</nav>', '<a href="/partners/" aria-label="Partners">Partners</a></nav>');
       if (inClient) {
         html = html.replace(/href="\/(changelog|tickets|team|community)\//g, (_, section) => `href="${clientPath}${section}/`)
           .replace(/href="\/"(?= aria-label="(?:Delight Launcher home|Home)")/g, `href="${clientPath}"`);
