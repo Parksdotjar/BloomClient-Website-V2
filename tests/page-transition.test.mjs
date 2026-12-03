@@ -37,7 +37,7 @@ function app({ native = false, reduced = false, popover = true, packet, autoPain
 }
 
 test('page accent is stable by route, including index URLs and reduced motion', () => {
-  for (const route of ['/changelog/', '/changelog/index.html', '/changelog']) {
+  for (const route of ['/changelog/', '/changelog/index.html', '/changelog', '/projects/delight-launcher/changelog/']) {
     const fixture = app({ url: `https://bloomclient.org${route}`, reduced: true });
     assert.equal(fixture.doc.documentElement.style.getPropertyValue('--page-accent'), '#28765e');
     assert.equal(fixture.doc.querySelector('[data-transition-stage]'), null);

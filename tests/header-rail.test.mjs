@@ -5,7 +5,7 @@ import { JSDOM } from "jsdom";
 import { initializeHeaderRail } from "../src/header-rail.js";
 import { initializeHeaderMenu } from "../src/header-menu.js";
 
-const markup = await readFile(new URL("../projects/bloom-client/index.html", import.meta.url), "utf8");
+const markup = await readFile(new URL("../projects/delight-launcher/index.html", import.meta.url), "utf8");
 
 test("menu navigation waits for closing and dispatches only one destination", async () => {
   const dom = new JSDOM(markup, { url: 'https://bloomclient.org/' });

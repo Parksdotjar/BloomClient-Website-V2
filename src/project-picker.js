@@ -1,6 +1,6 @@
 if (location.pathname === '/' && (location.hostname === 'bloomclient.org' || ['#client', '#features', '#features-title', '#project-links-title', '#rebrand-title'].includes(location.hash))) {
   const origin = location.hostname === 'bloomclient.org' ? 'https://delightproductions.org' : location.origin;
-  location.replace(origin + '/projects/bloom-client/' + location.search + location.hash);
+  location.replace(origin + '/projects/delight-launcher/' + location.search + location.hash);
 }
 
 const picker = document.querySelector('.project-picker');

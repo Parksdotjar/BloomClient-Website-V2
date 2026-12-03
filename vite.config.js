@@ -66,7 +66,7 @@ export default defineConfig({
         linkPlayer: resolve(__dirname, "link-player/index.html"),
         adminConnect: resolve(__dirname, "admin-connect/index.html"),
         home: resolve(__dirname, "index.html"),
-        client: resolve(__dirname, "projects/bloom-client/index.html"),
+        client: resolve(__dirname, "projects/delight-launcher/index.html"),
         studio: resolve(__dirname, "projects/delight-studio/index.html"),
         downloads: resolve(__dirname, "downloads/index.html"),
         studioMotion: resolve(__dirname, "projects/delight-studio/motion/index.html"),

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-export const clientPath = '/projects/bloom-client/';
+export const clientPath = '/projects/delight-launcher/';
 export const studioPath = '/projects/delight-studio/';
 export const clientSections = ['changelog', 'tickets', 'team', 'community'];
 
@@ -43,9 +43,22 @@ function replayRoute(req, res, next) {
 export function projectRoutes() {
   // The old URLs remain working entry points for installed clients and release deep links.
   const aliases = new Map(clientSections.map(section => [clientPath + section + '/', '/' + section + '/']));
+  const formerRoutes = new Map(['', ...clientSections].map(section => [
+    '/projects/bloom-client' + (section ? '/' + section : ''),
+    clientPath + (section ? section + '/' : ''),
+  ]));
+  function redirectFormerRoute(req, res, next) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const url = new URL(req.url, 'http://localhost');
+    const destination = formerRoutes.get(url.pathname.replace(/\/index\.html$/, '').replace(/\/$/, ''));
+    if (!destination) return next();
+    res.writeHead(308, { Location: destination + url.search });
+    res.end();
+  }
   return {
     name: 'project-routes',
     configureServer(server) {
+      server.middlewares.use(redirectFormerRoute);
       server.middlewares.use(replayRoute);
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url, 'http://localhost');
@@ -55,6 +68,7 @@ export function projectRoutes() {
       });
     },
     configurePreviewServer(server) {
+      server.middlewares.use(redirectFormerRoute);
       server.middlewares.use(replayRoute);
     },
     transformIndexHtml: { order: 'pre', handler(html, ctx) {

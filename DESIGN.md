@@ -139,7 +139,7 @@ All interactive homepage previews remain removed: do not restore embeds, sample-
 Run `npm test` and `npm run build`. The legacy demo-source tooling is retained independently, but the website build no longer compiles or imports it. Review desktop/mobile pages and authenticated states using isolated fixtures, never production test publications or tickets. Build Admin independently and deploy both static bundles together with a rollback copy, preserving backend routes, services and storage.
 
 Historical design decisions remain in `UI_CHANGE_HISTORY.md`. `PROFESSIONAL_INTERFACE_REFERENCE.md` remains background guidance; the user's portfolio screenshots and source now take precedence for visual composition.
-The production homepage is the project catalog. Delight Client lives under /projects/bloom-client/ and Delight Studio under /projects/delight-studio/. Client section aliases retain old changelog anchors and ticket links. Sign-in and account callbacks remain shared at their original paths. Project pages reuse the portfolio frame, navigation motion, account header, and reduced-motion behavior.
+The production homepage is the project catalog. Delight Launcher lives under /projects/delight-launcher/ and Delight Studio under /projects/delight-studio/. Client section aliases retain old changelog anchors and ticket links. Sign-in and account callbacks remain shared at their original paths. Project pages reuse the portfolio frame, navigation motion, account header, and reduced-motion behavior.
 
 On the Productions catalog, center the project identity and link over a sharp, full-bleed product screenshot. Use the image-only zoom described above for hover and keyboard focus.
 

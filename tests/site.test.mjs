@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import test from "node:test";
 import { JSDOM } from "jsdom";
+import { projectRoutes } from "../scripts/project-routes.mjs";
+import { metadataTags, siteMetadata } from "../scripts/site-metadata.mjs";
 import { createAccountMenuMotion } from "../src/account-menu-motion.js";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -82,8 +85,61 @@ test("Dashboard Connections shows the Discord divider and row only for a linked 
   }
 });
 
+test("launcher links, canonical metadata and the sitemap use the Delight Launcher address", async () => {
+  const base = "/projects/delight-launcher/";
+  const origin = "https://delightproductions.org";
+  const home = parse(await read("index.html"));
+  assert.ok(home.querySelector(`a.catalog-card[href="${base}"]`));
+  const launcher = await read("projects/delight-launcher/index.html");
+  const markup = projectRoutes().transformIndexHtml.handler(launcher, { path: base });
+  const navigation = parse(markup);
+  const files = new Map();
+  siteMetadata().generateBundle.call({ emitFile: ({ fileName, source }) => files.set(fileName, source) });
+  const sitemap = files.get("sitemap.xml");
+  assert.doesNotMatch(sitemap, /projects\/bloom-client/);
+  for (const section of ["", "changelog/", "tickets/", "team/", "community/"]) {
+    const url = origin + base + section;
+    assert.ok(navigation.querySelector(`a[href="${base}${section}"]`), url);
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`), url);
+    const tags = metadataTags(section ? "/" + section : base);
+    assert.equal(tags.find(tag => tag.attrs.rel === "canonical").attrs.href, url);
+    assert.equal(tags.find(tag => tag.attrs.property === "og:url").attrs.content, url);
+  }
+});
+
+test("old launcher bookmarks redirect permanently in development and preview", async t => {
+  const query = "?tag=a%2Bb&tag=c";
+  for (const hook of ["configureServer", "configurePreviewServer"]) {
+    const stack = [];
+    projectRoutes()[hook]({ middlewares: { use: handler => stack.push(handler) } });
+    const server = createServer((req, res) => {
+      let i = 0;
+      function next() {
+        if (i < stack.length) return stack[i++](req, res, next);
+        res.writeHead(404).end();
+      }
+      next();
+    });
+    await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+    t.after(() => new Promise(resolve => server.close(resolve)));
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    for (const section of ["", "/changelog", "/tickets", "/team", "/community"]) {
+      for (const suffix of ["", "/", "/index.html"]) {
+        const old = "/projects/bloom-client" + section + suffix + query;
+        const method = suffix === "/index.html" ? "HEAD" : "GET";
+        const response = await fetch(origin + old, { method, redirect: "manual" });
+        assert.equal(response.status, 308, old);
+        assert.equal(response.headers.get("location"), "/projects/delight-launcher" + section + "/" + query, old);
+      }
+    }
+    for (const path of ["/projects/delight-launcher/", "/projects/bloom-client/unknown/"]) {
+      assert.equal((await fetch(origin + path, { redirect: "manual" })).status, 404, path);
+    }
+  }
+});
+
 test("the homepage uses authentic Delight assets and factual content without embedded previews", async () => {
-  const html = await read("projects/bloom-client/index.html");
+  const html = await read("projects/delight-launcher/index.html");
   const doc = parse(html);
   assert.ok(doc.querySelector('.brand img[src="/delight-logo.png"]'));
   assert.equal(doc.querySelector("h1").textContent.trim(), "Delight Launcher");
@@ -107,7 +163,7 @@ test("the homepage uses authentic Delight assets and factual content without emb
 
 test("the portfolio match uses local DM Sans and keeps presentation textures static", async () => {
   const [html, baseCss, portfolioCss, ...surfaceCss] = await Promise.all([
-    read("projects/bloom-client/index.html"), read("src/style.css"), read("src/portfolio.css"),
+    read("projects/delight-launcher/index.html"), read("src/style.css"), read("src/portfolio.css"),
     read("src/portfolio-support.css"), read("src/portfolio-workspace.css"), read("src/portfolio-pages.css"),
     read("src/header-rail.css"),
   ]);
@@ -382,7 +438,7 @@ test("tickets are account-backed with a progressive real submission flow", async
 });
 
 test("primary navigation uses Tickets instead of Support", async () => {
-  const pages = await Promise.all(["projects/bloom-client/index.html", "changelog/index.html", "dashboard/index.html", "owner/index.html", "team/index.html", "community/index.html"].map(read));
+  const pages = await Promise.all(["projects/delight-launcher/index.html", "changelog/index.html", "dashboard/index.html", "owner/index.html", "team/index.html", "community/index.html"].map(read));
   for (const page of pages) {
     assert.match(page, /href="\/tickets\/"/);
     assert.doesNotMatch(page, />Support<\/a>/);
@@ -428,7 +484,7 @@ test("ticket conversations preserve labeled reply controls and message state hoo
 
 test("privacy and terms are complete standalone legal pages", async () => {
   const [home, signin, privacy, terms] = await Promise.all([
-    read("projects/bloom-client/index.html"),
+    read("projects/delight-launcher/index.html"),
     read("signin/index.html"),
     read("privacypolicy/index.html"),
     read("tos/index.html"),

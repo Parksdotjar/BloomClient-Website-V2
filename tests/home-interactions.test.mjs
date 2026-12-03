@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom';
 import { initializeHomeInteractions } from '../src/home-interactions.js';
 
 function fixture(reduce = false) {
-  const dom = new JSDOM(readFileSync(new URL('../projects/bloom-client/index.html', import.meta.url), 'utf8'), { pretendToBeVisual: true, url: 'https://bloomclient.org/' });
+  const dom = new JSDOM(readFileSync(new URL('../projects/delight-launcher/index.html', import.meta.url), 'utf8'), { pretendToBeVisual: true, url: 'https://bloomclient.org/' });
   const win = dom.window, doc = win.document, preference = new win.EventTarget();
   preference.matches = reduce;
   win.matchMedia = query => query.includes('reduced-motion') ? preference : { matches: false };

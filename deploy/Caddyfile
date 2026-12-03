@@ -2,12 +2,23 @@ www.bloomclient.org {
   redir https://bloomclient.org{uri} permanent
 }
 
-bloomclient.org {
+bloomclient.org, delightproductions.org {
   encode zstd gzip
 
   @account_api path /api/auth/* /v1/account/*
   handle @account_api {
     reverse_proxy 127.0.0.1:8110
+  }
+
+  @old_launcher {
+    method GET HEAD
+    path_regexp old_launcher ^/projects/bloom-client(/(changelog|tickets|team|community))?(/index[.]html|/)?$
+  }
+  handle @old_launcher {
+    route {
+      rewrite * /projects/delight-launcher{re.old_launcher.1}/
+      redir {uri} 308
+    }
   }
 
   @privacy_exact path /privacypolicy

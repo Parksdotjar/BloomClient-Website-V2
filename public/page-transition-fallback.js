@@ -30,7 +30,7 @@
     '/admin/': ['#5260a0', '153 164 219'],
   };
   for (const section of ['', 'changelog/', 'team/', 'community/', 'tickets/']) {
-    const path = '/projects/bloom-client/' + section;
+    const path = '/projects/delight-launcher/' + section;
     routes.add(path);
     palette[path] = palette['/' + section];
   }
