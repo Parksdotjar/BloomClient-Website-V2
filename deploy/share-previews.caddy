@@ -1,0 +1,17 @@
+# The public APIs and private workspaces keep their existing routes.
+@share_partner path_regexp share_partner (?i)^/@[a-z0-9][a-z0-9_-]{0,31}/?$
+handle @share_partner {
+  reverse_proxy 127.0.0.1:8137
+}
+handle /social/p/* {
+  reverse_proxy 127.0.0.1:8137
+}
+@share_pack_bot {
+  host delightproductions.org
+  method GET HEAD
+  path_regexp share_pack ^/share/pack/[23456789A-HJ-NP-Z]{8}/?$
+  header_regexp User-Agent (?i)(bot|crawler|spider|facebookexternalhit|WhatsApp|SkypeUriPreview|TelegramBot|Iframely|Embedly|Discord|Slack|LinkedIn|Twitter|Applebot|WebPreview)
+}
+handle @share_pack_bot {
+  reverse_proxy 127.0.0.1:8137
+}

@@ -20,6 +20,8 @@ export const pages = {
   '/replay/home/': ['Delight Replay — Editing tutorials', 'Browse editing tutorials and manage your channel in Replay Studio.', true],
   '/replay/studio/': ['Replay Studio — Delight Productions', 'Manage your channel, customize its appearance, and publish editing tutorials.', true],
   '/dashboard/': ['Dashboard — Delight Productions', 'Manage your Delight account, connections, and private support conversations.', true],
+  '/admin/': ['Delight Admin', 'Manage Delight services.', true],
+  '/demo/': ['Launcher preview — Delight Launcher', 'Explore the Delight Launcher interface.', true],
   '/partners/': ['Partners · Delight', 'Explore published partner pages and their cloak collections.'],
   '/dashboard/partner/': ['Partner Studio · Delight', 'Manage your partner profile, cosmetics, and redemption codes.', true],
   '/owner/': ['Owner dashboard — Delight Productions', 'Manage support tickets and Replay access.', true],
@@ -33,6 +35,10 @@ for (const section of clientSections) {
   pages[clientPath + section + '/'] = pages['/' + section + '/'];
   delete pages['/' + section + '/'];
 }
+export function cardPath(route) {
+  const slug = route.replace(/^\/|\/$/g, '').replaceAll('/', '-') || 'home';
+  return '/social/cards/' + slug + '.jpg';
+}
 export function metadataTags(path) {
   const original = path.replace(/index\.html$/, '');
   const route = clientSections.some(s => original === '/' + s + '/') ? clientPath + original.slice(1) : original;
@@ -41,8 +47,8 @@ export function metadataTags(path) {
   return [
     { tag: 'meta', attrs: { name: 'description', content: description } },
     { tag: 'link', attrs: { rel: 'canonical', href: url } },
-    ...Object.entries({ 'og:type': 'website', 'og:site_name': 'Delight Productions', 'og:title': title, 'og:description': description, 'og:url': url, 'og:image': origin + (route.startsWith(studioPath) ? '/studio/layer-workspace.png' : route === '/' ? '/delight-logo.png' : '/social/delight-launcher.jpg'), 'og:image:alt': title, 'og:locale': 'en_US' }).map(([property, content]) => ({ tag: 'meta', attrs: { property, content } })),
-    ...Object.entries({ 'twitter:card': 'summary_large_image', 'twitter:title': title, 'twitter:description': description, 'twitter:image': origin + (route.startsWith(studioPath) ? '/studio/layer-workspace.png' : route === '/' ? '/delight-logo.png' : '/social/delight-launcher.jpg'), 'twitter:image:alt': title }).map(([name, content]) => ({ tag: 'meta', attrs: { name, content } })),
+    ...Object.entries({ 'og:type': 'website', 'og:site_name': 'Delight Productions', 'og:title': title, 'og:description': description, 'og:url': url, 'og:image': origin + cardPath(route in pages ? route : '/'), 'og:image:width': '1200', 'og:image:height': '630', 'og:image:type': 'image/jpeg', 'og:image:alt': title, 'og:locale': 'en_US' }).map(([property, content]) => ({ tag: 'meta', attrs: { property, content } })),
+    ...Object.entries({ 'twitter:card': 'summary_large_image', 'twitter:title': title, 'twitter:description': description, 'twitter:image': origin + cardPath(route in pages ? route : '/'), 'twitter:image:alt': title }).map(([name, content]) => ({ tag: 'meta', attrs: { name, content } })),
     ...(privatePage ? [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' } }] : []),
   ].map(tag => ({ ...tag, injectTo: 'head' }));
 }

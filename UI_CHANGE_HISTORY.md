@@ -629,3 +629,7 @@ Studio presentation correction: replaced the track capture with a layer-mode Ear
 2026-11-27 — Confirmed production rejected explicit Microsoft linking as untrusted twice. Enabled Microsoft as a trusted provider for authenticated linking while retaining disabled implicit merging. Dashboard handles callback errors and confirms persisted connections. Regressed with a personal Microsoft fixture without email verification and a rejected second owner. All 87 website tests passed. Deployed and verified the production module and dashboard bundle. Parks must retry Microsoft Connect.
 
 2026-11-29 — Use Delight Launcher throughout public website copy. Deployed the naming update, removed the superseded rebrand notice, refreshed the share image, and updated historical changelog presentation while retaining the stored releases. Preserved existing URLs and unrelated live edits. Verified eight public routes and all 17 rendered releases. Website build and 87 tests passed. Production backup: /opt/delight-launcher-brand-pwtdkd2m.
+
+## December 6, 2026 · Website link previews
+
+Shared cosmetics show the published cape face. Partner profiles use their banner crop, avatar, name and bio over a bottom fade. The public site and private workspace entry points use individual rounded share cards. The launcher uses its original home screenshot. Open Graph and Twitter metadata are available in the first HTTP response.
