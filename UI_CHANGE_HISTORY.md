@@ -633,3 +633,5 @@ Studio presentation correction: replaced the track capture with a layer-mode Ear
 ## December 6, 2026 · Website link previews
 
 Shared cosmetics show the published cape face. Partner profiles use their banner crop, avatar, name and bio over a bottom fade. The public site and private workspace entry points use individual rounded share cards. The launcher uses its original home screenshot. Open Graph and Twitter metadata are available in the first HTTP response.
+
+December 7, 2026 · Partner profiles and Studio show the favicon for each social destination. Common platform marks ship with the website. Icon buttons preserve the original destination, hover label and accessible name.

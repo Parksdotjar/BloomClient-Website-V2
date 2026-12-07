@@ -1,3 +1,5 @@
+import { partnerSocialLink, useFallbackSocialIcon } from "./partner-social-link.ts";
+
 const root = document.querySelector(".partner-page");
 const validHandle = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
 const itemId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -30,7 +32,18 @@ function mediaUrl(value) {
 }
 function portrait(profile, kind) {
   const box = el("div", undefined, "partner-" + kind);
-  const src = mediaUrl(profile[kind + "Url"]);
+  let src = mediaUrl(profile[kind + "Url"]);
+  if(src){
+    const url=new URL(src);
+    const media=/^\/(?:minecraft\/)?v1\/partners\/media\/([a-f0-9]{64})$/.exec(url.pathname);
+    if(media && (url.origin===location.origin || url.origin==="https://api.north.bloomclient.org"))src="/v1/partners/media/"+media[1];
+  }
+  if(!src && kind==="avatar" && /^https:\/\/textures\.minecraft\.net\/texture\/[a-f0-9]{32,64}$/.test(profile.defaultSkinUrl)){
+    box.classList.add("partner-skin-face");
+    const image=new Image();image.alt="";image.src=profile.defaultSkinUrl;
+    box.append(image,image.cloneNode());
+    return box;
+  }
   if (!src) {
     if (kind === "avatar") box.textContent = (profile.displayName || profile.handle).slice(0,1);
     return box;
@@ -118,15 +131,16 @@ function identityHeader(profile) {
   if (profile.bio) words.append(el("p",profile.bio));
   const socials=el("div",undefined,"partner-socials");
   for (const entry of profile.socials || []) {
-    let url;
-    try { url=new URL(entry.url); } catch { continue; }
-    if (url.protocol!=="https:" || url.username || url.password) continue;
-    const a=link(entry.label || url.hostname,url.href);
+    const social=partnerSocialLink(entry.url,entry.label);
+    if (!social) continue;
+    const a=link("",social.href);
     a.target="_blank"; a.rel="noopener noreferrer";
-    const glyph=document.createElementNS("http://www.w3.org/2000/svg","svg");
-    glyph.setAttribute("class","navigation-icon"); glyph.setAttribute("aria-hidden","true");
-    const mark=document.createElementNS(glyph.namespaceURI,"use");
-    mark.setAttribute("href","/navigation-icons.svg#arrow-up-right"); glyph.append(mark); a.append(glyph);
+    a.title=social.title; a.setAttribute("aria-label",social.title);
+    const icon=el("img");
+    icon.width=18; icon.height=18; icon.alt=""; icon.referrerPolicy="no-referrer";
+    icon.addEventListener("error",()=>useFallbackSocialIcon(icon),{once:true});
+    icon.src=social.icon;
+    a.append(icon);
     socials.append(a);
   }
   if (socials.childElementCount) words.append(socials);
@@ -143,7 +157,8 @@ function renderProfile(profile) {
   const selected=items.find(item=>item.id===requested);
   if (location.pathname!=="/@"+profile.handle) replacePartnerLocation(sharePath(profile.handle,requested));
   document.title=(selected ? selected.name+" · "+name : name)+" · Delight Partners";
-  if (/^#[\da-f]{6}$/i.test(profile.accent)) root.style.setProperty("--partner-accent",profile.accent);
+  root.style.setProperty("--partner-accent",/^#[\da-f]{6}$/i.test(profile.accent)?profile.accent:"#000000");
+  for (const key of ["banner","align","shape","size","catalog"]) root.dataset[key]=profile.layout?.[key]??"";
   const canonical=document.querySelector('link[rel="canonical"]');
   if(canonical) canonical.href=new URL(sharePath(profile.handle),canonical.href).href;
 
