@@ -1,6 +1,7 @@
 import { partnerSocialLink, useFallbackSocialIcon } from "./partner-social-link.ts";
 
 const root = document.querySelector(".partner-page");
+const studioPreview = import.meta.env.MODE === "studio-profile";
 const validHandle = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
 const itemId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 let load, refreshDirectory, profileRevision;
@@ -24,6 +25,7 @@ function button(text, act, cls) {
 }
 function mediaUrl(value) {
   if (typeof value !== "string" || !value) return "";
+  if (studioPreview && /^data:image\/(?:png|jpeg|webp);base64,/i.test(value)) return value;
   try {
     const url = new URL(value, location.origin);
     return url.protocol === "https:" || url.origin === location.origin ||
@@ -38,7 +40,7 @@ function portrait(profile, kind) {
     const media=/^\/(?:minecraft\/)?v1\/partners\/media\/([a-f0-9]{64})$/.exec(url.pathname);
     if(media && (url.origin===location.origin || url.origin==="https://api.north.bloomclient.org"))src="/v1/partners/media/"+media[1];
   }
-  if(!src && kind==="avatar" && /^https:\/\/textures\.minecraft\.net\/texture\/[a-f0-9]{32,64}$/.test(profile.defaultSkinUrl)){
+  if(!src && kind==="avatar" && (/^https:\/\/textures\.minecraft\.net\/texture\/[a-f0-9]{32,64}$/.test(profile.defaultSkinUrl) || (studioPreview && /^data:image\/png;base64,/.test(profile.defaultSkinUrl)))){
     box.classList.add("partner-skin-face");
     const image=new Image();image.alt="";image.src=profile.defaultSkinUrl;
     box.append(image,image.cloneNode());
@@ -149,13 +151,13 @@ function identityHeader(profile) {
 }
 let displayedProfile;
 function renderProfile(profile) {
-  if (!validHandle.test(profile.handle)) throw Error("This partner page is unavailable.");
+  if (!studioPreview && !validHandle.test(profile.handle)) throw Error("This partner page is unavailable.");
   displayedProfile=profile;
   const name=profile.displayName || profile.handle;
   const requested=new URLSearchParams(location.search).get("item");
   const items=(profile.items || []).filter(item=>itemId.test(item.id));
   const selected=items.find(item=>item.id===requested);
-  if (location.pathname!=="/@"+profile.handle) replacePartnerLocation(sharePath(profile.handle,requested));
+  if (!studioPreview && location.pathname!=="/@"+profile.handle) replacePartnerLocation(sharePath(profile.handle,requested));
   document.title=(selected ? selected.name+" · "+name : name)+" · Delight Partners";
   root.style.setProperty("--partner-accent",/^#[\da-f]{6}$/i.test(profile.accent)?profile.accent:"#000000");
   for (const key of ["banner","align","shape","size","catalog"]) root.dataset[key]=profile.layout?.[key]??"";
@@ -287,8 +289,18 @@ async function start() {
     }
   }
 }
-window.addEventListener("pageshow",start);
-window.addEventListener("pagehide",()=>load?.abort());
-document.addEventListener("visibilitychange",()=>{
-  if (document.visibilityState==="visible") (refreshDirectory || start)();
-});
+if (studioPreview) {
+  document.addEventListener("studio-profile-draft", event=>renderProfile(event.detail));
+  root.addEventListener("click",event=>{
+    const action=event.target.closest("a,button");
+    if(!action)return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    if(action.dataset.cosmetic)document.dispatchEvent(new CustomEvent("studio-profile-cosmetic",{detail:action.dataset.cosmetic}));
+  },true);
+} else {
+  window.addEventListener("pageshow",start);
+  window.addEventListener("pagehide",()=>load?.abort());
+  document.addEventListener("visibilitychange",()=>{
+    if (document.visibilityState==="visible") (refreshDirectory || start)();
+  });
+}

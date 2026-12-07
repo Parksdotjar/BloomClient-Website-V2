@@ -635,3 +635,5 @@ Studio presentation correction: replaced the track capture with a layer-mode Ear
 Shared cosmetics show the published cape face. Partner profiles use their banner crop, avatar, name and bio over a bottom fade. The public site and private workspace entry points use individual rounded share cards. The launcher uses its original home screenshot. Open Graph and Twitter metadata are available in the first HTTP response.
 
 December 7, 2026 · Partner profiles and Studio show the favicon for each social destination. Common platform marks ship with the website. Icon buttons preserve the original destination, hover label and accessible name.
+
+December 7, 2026 · Partner Studio’s Website preview now renders the draft with the public partner page renderer, responsive styles and fonts. The published layout is the visual reference. GitHub uses its official transparent mark.
