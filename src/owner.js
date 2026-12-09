@@ -1,3 +1,4 @@
+import { loadApplications } from "./partner-application-review.js";
 import { getAccount } from "./auth-client.js";
 import { checkReplayOwner, loadPeople } from "./owner-access.js";
 import { notify } from "./notification-bar.js";
@@ -22,6 +23,7 @@ const setView = (name, updateAddress = true) => {
     history.pushState(null, "", name === "overview" ? location.pathname : "#" + name);
   }
   if (name === "replay-access") loadPeople();
+  if (name === "applications") loadApplications();
 
   for (const panel of panels) panel.hidden = panel.dataset.ownerPanel !== name;
   for (const button of viewButtons) button.classList.toggle("active", button.dataset.ownerView === name);

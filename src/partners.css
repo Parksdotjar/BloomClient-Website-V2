@@ -88,3 +88,23 @@
 .partner-avatar.partner-skin-face { position:relative }
 .partner-avatar.partner-skin-face img { position:absolute; width:800%; max-width:none; height:auto; left:-100%; top:-100%; image-rendering:pixelated }
 .partner-avatar.partner-skin-face img+img { left:-500% }
+.partner-bar-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.application-form { max-width:760px; margin-top:32px }
+.application-form section { margin:36px 0; display:grid; gap:22px }
+.application-form h2 { font-size:22px }
+.application-form fieldset { border:0; padding:0; margin:0; min-width:0 }
+.application-form legend,.application-field>label { font-weight:650; margin-bottom:9px; display:block }
+.application-types { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px }
+.application-type { border:1px solid #444; border-radius:10px; padding:14px; display:flex; align-items:flex-start; gap:10px; cursor:pointer }
+.application-type:has(input:checked) { background:#303030; border-color:#aaa }
+.application-type span { display:grid; gap:5px }.application-type small,.application-field small { color:#bbb; line-height:1.4 }
+.application-field { display:grid; gap:6px }.application-field>label { margin:0 }
+.partner-page .application-form :is(input:not([type=radio]):not([type=checkbox]),textarea,select) { width:100%; padding:10px 12px; background:#202020; border:1px solid #444; border-radius:8px; color:inherit; font:inherit }
+.application-choices { display:grid; gap:9px; margin-top:10px }.application-choices label,.application-confirm { display:flex; align-items:flex-start; gap:9px }
+.application-form input[type=radio],.application-form input[type=checkbox] { width:auto; margin:3px 0 0; accent-color:#ddd }
+.application-error { color:#f0a4a4 }.application-form textarea { resize:vertical }.application-form button:disabled { opacity:.6 }
+@media(max-width:640px) { .application-types { grid-template-columns:1fr }.partner-bar-actions { width:100% } }
+.application-profiles { display:grid; gap:8px }.application-profile-row { display:grid; grid-template-columns:1fr 2fr auto; gap:8px }.application-field>button { justify-self:start }
+@media(max-width:640px){.application-profile-row { grid-template-columns:1fr }.application-profile-row button { justify-self:start }}
+
+.application-field .application-field-error { color:#f0a4a4 }

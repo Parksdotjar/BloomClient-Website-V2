@@ -1,0 +1,6 @@
+.partner-application-review details { border-top:1px solid #383838; padding:14px 0 }
+.partner-application-review summary { cursor:pointer; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px }
+.partner-application-review summary span { color:#aaa; font-size:14px }
+.partner-application-review dl { display:grid; grid-template-columns:minmax(170px,1fr) minmax(0,2fr); gap:14px 24px; margin:20px 0 8px }
+.partner-application-review dt { color:#aaa }.partner-application-review dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere }
+@media(max-width:600px){.partner-application-review dl { grid-template-columns:1fr; gap:5px }.partner-application-review dd { margin-bottom:12px }}

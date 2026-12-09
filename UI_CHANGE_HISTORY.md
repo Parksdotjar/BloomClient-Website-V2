@@ -637,3 +637,7 @@ Shared cosmetics show the published cape face. Partner profiles use their banner
 December 7, 2026 · Partner profiles and Studio show the favicon for each social destination. Common platform marks ship with the website. Icon buttons preserve the original destination, hover label and accessible name.
 
 December 7, 2026 · Partner Studio’s Website preview now renders the draft with the public partner page renderer, responsive styles and fonts. The published layout is the visual reference. GitHub uses its official transparent mark.
+
+## Partner applications — December 8, 2026
+
+Creator, Sponsor and SMP applications include conditional questions and owner-only review. Creator and SMP applicants provide a Discord username.

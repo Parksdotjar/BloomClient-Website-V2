@@ -12,6 +12,7 @@
     <script type="module" src="/src/ui.js"></script>
     <script type="module" src="/src/account-header.js"></script>
     <link rel="stylesheet" href="/src/owner-access.css" />
+    <link rel="stylesheet" href="/src/partner-application-review.css" />
     <script type="module" src="/src/owner.js"></script>
     <title>Owner Dashboard — Delight Productions</title>
   </head>
@@ -33,6 +34,7 @@
         <nav aria-label="Owner dashboard">
           <button type="button" data-owner-view="overview" class="active"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</button>
           <button type="button" data-owner-view="tickets"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 9h8m-8 4h5"/></svg>Tickets<span class="owner-count" data-open-count hidden></span></button>
+          <button type="button" data-owner-view="applications"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg>Applications</button>
           <button type="button" data-owner-view="replay-access" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2.3-7 6-7s6 3 6 7m1-14a3 3 0 0 1 0 6m1 3c2.3.5 4 2.5 4 5"/></svg>Replay uploads</button>
         </nav>
         <div class="dashboard-sidebar-footer"><div class="dashboard-sidebar-actions"><a href="/dashboard/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Account dashboard</a></div></div>
@@ -47,6 +49,13 @@
             <section class="dashboard-section owner-queue"><header><div><h2>Support queue</h2><p data-owner-queue-summary>All conversations</p></div><select aria-label="Filter tickets" data-owner-filter><option value="">All tickets</option><option value="waiting_on_support">Needs a reply</option><option value="waiting_on_user">Waiting on user</option><option value="closed">Closed</option></select></header><div class="ticket-list" data-owner-ticket-list><p class="ticket-empty">Loading queue…</p></div></section>
             <section class="dashboard-section owner-thread-panel" data-owner-thread><div class="owner-thread-empty"><span>✦</span><strong>Select a ticket</strong><p>Open a conversation from the queue to review it and reply.</p></div></section>
           </div>
+        </section>
+        <section data-owner-panel="applications" hidden>
+          <header class="dashboard-heading"><h1 tabindex="-1">Partner applications</h1></header>
+          <section class="dashboard-section partner-application-review">
+            <header><div><h2>Applications</h2><p>Review the latest submissions by partnership type.</p></div><select data-application-filter aria-label="Filter applications"><option value="">All types</option><option value="creator">Creator</option><option value="sponsor">Sponsor</option><option value="smp">SMP</option></select></header>
+            <p data-application-status role="status"></p><div data-application-list></div><div class="owner-access-paging"><button type="button" data-app-prev hidden>Previous</button><button type="button" data-app-next hidden>Next</button></div>
+          </section>
         </section>
         <section data-owner-panel="replay-access" hidden>
           <header class="dashboard-heading"><h1 tabindex="-1">Replay uploads</h1></header>

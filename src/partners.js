@@ -1,3 +1,4 @@
+import { showApplication } from "./partner-application.js";
 import { partnerSocialLink, useFallbackSocialIcon } from "./partner-social-link.ts";
 
 const root = document.querySelector(".partner-page");
@@ -227,7 +228,7 @@ window.addEventListener("popstate",()=>{
 async function directory(signal) {
   const heading=el("h1","Partners");
   const search=el("input"); search.type="search"; search.placeholder="Search partners"; search.setAttribute("aria-label","Search partners");
-  const bar=el("div",undefined,"partner-bar");bar.append(heading,search);
+  const bar=el("div",undefined,"partner-bar"); const actions=el("div",undefined,"partner-bar-actions"); actions.append(search,link("Apply to partner","/partners/?apply=1","partner-primary")); bar.append(heading,actions);
   const grid=el("div",undefined,"partner-directory");
   root.replaceChildren(bar,grid);
   const more=button("More partners",()=>refresh(nextCursor));
@@ -272,6 +273,7 @@ async function start() {
   load?.abort(); load=new AbortController(); const {signal}=load;
   refreshDirectory=undefined;
   try {
+    if (location.pathname === "/partners/" && new URLSearchParams(location.search).has("apply")) { showApplication(root); return; }
     const match=/^\/@([^/]+)\/?$/.exec(location.pathname);
     if (!match) return await directory(signal);
     if (!validHandle.test(match[1])) throw Error("This partner address is invalid.");
@@ -301,6 +303,6 @@ if (studioPreview) {
   window.addEventListener("pageshow",start);
   window.addEventListener("pagehide",()=>load?.abort());
   document.addEventListener("visibilitychange",()=>{
-    if (document.visibilityState==="visible") (refreshDirectory || start)();
+    if (document.visibilityState==="visible" && !new URLSearchParams(location.search).has("apply")) (refreshDirectory || start)();
   });
 }
